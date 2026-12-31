@@ -15,4 +15,4 @@ services:
       # Donations. Fill DONATION_LIGHTNING_ADDRESS with the Aqua Lightning
       # address (e.g. name@aqua.net) once created; empty hides the line.
       DONATION_LIGHTNING_ADDRESS: "stacksats90@walletofsatoshi.com"
-      DONATION_BTC_ADDRESS: "bc1qy2fw9yxnr3sva6lcvtssh9nhkqnq6m2h3c54kc"
+      DONATION_BTC_ADDRESS: "bc1pp6uyt2c4323xp3lsxv07ge6kschaqsptzz3xruey8hjkppfjzedq654y2j"
