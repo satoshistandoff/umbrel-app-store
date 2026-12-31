@@ -20,7 +20,7 @@ services:
       BITCOIN_RPC_PASS: $APP_BITCOIN_RPC_PASS
       # ---- Donations ----
       # Lightning address (optional)
-      DONATION_LIGHTNING_ADDRESS: ""  # on-chain only; leave empty to hide Lightning card
+      DONATION_LIGHTNING_ADDRESS: "stacksats90@walletofsatoshi.com"  # on-chain only; leave empty to hide Lightning card
       # On-chain Bitcoin address. Use a fresh address you control; a static
       # donation address is public forever, so don't reuse a savings address.
       DONATION_BTC_ADDRESS: "bc1qy2fw9yxnr3sva6lcvtssh9nhkqnq6m2h3c54kc"

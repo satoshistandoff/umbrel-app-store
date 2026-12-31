@@ -2,7 +2,7 @@ manifestVersion: 1
 id: satoshi-standoff-game
 category: bitcoin
 name: The Satoshi Standoff
-version: "0.1.0"
+version: "0.1.1"
 tagline: The Bitcoin-only quiz show — 15 questions to 100,000 sats
 icon: https://raw.githubusercontent.com/satoshistandoff/umbrel-app-store/main/satoshi-standoff-game/icon.svg
 description: >-
