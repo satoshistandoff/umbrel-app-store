@@ -1,0 +1,18 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: satoshi-standoff-game_web_1
+      APP_PORT: 8080
+
+  web:
+    image: ghcr.io/satoshistandoff/satoshi-standoff-game:0.1.0
+    restart: on-failure
+    stop_grace_period: 30s
+    environment:
+      PORT: "8080"
+      # Donations. Fill DONATION_LIGHTNING_ADDRESS with the Aqua Lightning
+      # address (e.g. name@aqua.net) once created; empty hides the line.
+      DONATION_LIGHTNING_ADDRESS: ""
+      DONATION_BTC_ADDRESS: "bc1qy2fw9yxnr3sva6lcvtssh9nhkqnq6m2h3c54kc"

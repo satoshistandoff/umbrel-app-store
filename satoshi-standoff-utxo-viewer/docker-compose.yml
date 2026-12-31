@@ -1,0 +1,26 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: satoshi-standoff-utxo-viewer_web_1
+      APP_PORT: 8080
+
+  web:
+    image: ghcr.io/satoshistandoff/utxo-viewer:0.1.1
+    restart: on-failure
+    stop_grace_period: 30s
+    environment:
+      PORT: "8080"
+      # The user's own Bitcoin node (from the Umbrel Bitcoin app dependency).
+      # If unreachable, the app falls back to public APIs automatically.
+      BITCOIN_RPC_HOST: $APP_BITCOIN_NODE_IP
+      BITCOIN_RPC_PORT: $APP_BITCOIN_RPC_PORT
+      BITCOIN_RPC_USER: $APP_BITCOIN_RPC_USER
+      BITCOIN_RPC_PASS: $APP_BITCOIN_RPC_PASS
+      # ---- Donations ----
+      # Lightning address (optional)
+      DONATION_LIGHTNING_ADDRESS: ""  # on-chain only; leave empty to hide Lightning card
+      # On-chain Bitcoin address. Use a fresh address you control; a static
+      # donation address is public forever, so don't reuse a savings address.
+      DONATION_BTC_ADDRESS: "bc1qy2fw9yxnr3sva6lcvtssh9nhkqnq6m2h3c54kc"

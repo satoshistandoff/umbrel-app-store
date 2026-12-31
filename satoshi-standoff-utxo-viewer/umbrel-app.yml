@@ -1,0 +1,34 @@
+manifestVersion: 1
+id: satoshi-standoff-utxo-viewer
+category: bitcoin
+name: UTXO Set Viewer
+version: "0.1.1"
+tagline: Explore all 161 million pieces of Bitcoin
+icon: https://raw.githubusercontent.com/satoshistandoff/umbrel-app-store/main/satoshi-standoff-utxo-viewer/icon.svg
+description: >-
+  Bitcoin isn't one balance — it's ~161 million unspent coin chunks (UTXOs).
+  UTXO Set Viewer lets you explore the whole set from your own node: the live
+  total and chain tip, Satoshi's untouched early coins, every lock
+  (address/signature) type from P2PK to Taproot, quantum-exposed coins,
+  lost and dust coins, the biggest single UTXOs, and a search that breaks
+  any address into its actual coin chunks.
+
+
+  Reads chain data from your Umbrel Bitcoin node when available, with a
+  public-API fallback. Free and open source — on-chain Bitcoin donations are welcome
+  in the app footer.
+releaseNotes: >-
+  Fixes broken gallery images in the store listing.
+developer: Satoshi Standoff
+website: https://github.com/satoshistandoff/umbrel-app-store
+dependencies:
+  - bitcoin
+repo: https://github.com/satoshistandoff/umbrel-app-store
+support: https://github.com/satoshistandoff/umbrel-app-store/issues
+port: 3021
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Satoshi Standoff
+submission: https://github.com/satoshistandoff/umbrel-app-store

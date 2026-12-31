@@ -1,0 +1,1841 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>The Satoshi Standoff</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070b22; --bg2:#0d1433; --panel:#121a42; --panel2:#182155;
+    --line:#2a3570; --text:#f2f4ff; --muted:#a7b0d6; --muted2:#7f89b5;
+    --orange:#f7931a; --orange2:#ffab3d; --gold:#ffd23f; --green:#22c55e; --green-bg:#0f3d24;
+    --red:#ef4444; --red-bg:#4a1620; --selected:#b45309;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:radial-gradient(1100px 600px at 50% -10%, #1c2868 0%, var(--bg) 55%);color:var(--text);font-family:Archivo,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100%}
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+  /* Header */
+  .brand{display:flex;align-items:center;gap:14px;justify-content:center;text-align:left;padding:10px 0 6px}
+  .btc-badge{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:var(--orange);display:grid;place-items:center;font-size:34px;font-weight:900;color:#fff;box-shadow:0 0 0 4px rgba(247,147,26,.22),0 10px 28px rgba(0,0,0,.45);line-height:1}
+  .brand h1{margin:0;font-size:clamp(22px,4.2vw,38px);line-height:.95;letter-spacing:-.02em;font-weight:900;text-transform:uppercase}
+  .brand h1 span{color:var(--orange2)}
+  .brand p{margin:5px 0 0;color:var(--muted);font-size:14px;line-height:1.35;max-width:560px}
+  .top-prize{display:inline-flex;gap:8px;align-items:center;background:#1a1002;border:1px solid #6b4308;color:#ffcf7a;padding:7px 10px;border-radius:999px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:700;margin-top:8px}
+  /* Screens */
+  .screen{display:none}
+  .screen.active{display:block}
+  /* Start */
+  .hero{background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:16px;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px}
+  @media(max-width:820px){.hero-grid{grid-template-columns:1fr}}
+  .hero h2{font-size:clamp(26px,4vw,40px);line-height:1.02;margin:6px 0 10px;letter-spacing:-.02em}
+  .hero h2 em{font-style:normal;color:var(--gold)}
+  .hero p{color:var(--muted);line-height:1.6;margin:0 0 14px;font-size:16px}
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+  @media(max-width:560px){.rules{grid-template-columns:1fr}}
+  .rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+  .rule b{display:block;font-size:14px;margin-bottom:4px}
+  .rule span{color:var(--muted);font-size:13.5px;line-height:1.45;display:block}
+  .rule .ico{font-size:20px;margin-bottom:6px;display:block}
+  .btn{border:0;border-radius:999px;padding:13px 22px;font-weight:800;font-size:16px;letter-spacing:.01em}
+  .btn-primary{background:var(--orange);color:#171000;box-shadow:0 8px 22px rgba(247,147,26,.35)}
+  .btn-primary:hover{background:var(--orange2)}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn-ghost:hover{border-color:#4a5aa8}
+  .btn-gold{background:var(--gold);color:#221a00}
+  .mini-ladder{background:#0a0f2a;border:1px solid var(--line);border-radius:16px;padding:14px}
+  .mini-ladder h3{margin:0 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .ladder-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  .ladder-list li{display:flex;justify-content:space-between;gap:12px;padding:6px 9px;border-radius:8px;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+  .ladder-list li.safe{color:#fff;background:rgba(255,210,63,.10);border:1px solid rgba(255,210,63,.25)}
+  .ladder-list li.top{color:#171000;background:var(--gold);font-weight:700}
+  .ladder-list li.current{background:var(--orange);color:#171000;font-weight:700}
+  .ladder-list li.done{color:#dbe2ff;opacity:.75}
+  .ladder-list .num{opacity:.7;width:22px}
+  .ladder-list .btc{opacity:.75;font-size:11.5px}
+  /* Game layout */
+  .game-layout{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-top:16px;align-items:start}
+  @media(max-width:900px){.game-layout{grid-template-columns:1fr}}
+  .stage{background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015));border:1px solid var(--line);border-radius:20px;padding:18px}
+  .hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .pill{background:#0a0f2a;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:13px;color:var(--muted)}
+  .pill strong{color:#fff}
+  .pill.gold{border-color:rgba(255,210,63,.4);color:#ffe58a}
+  .timer-wrap{display:flex;align-items:center;gap:10px}
+  .timer-ring{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--orange) calc(var(--p)*1%), #232a55 0);font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:14px;position:relative}
+  .timer-ring.urgent{animation:pulse-red 1s ease-in-out infinite}
+  @keyframes pulse-red{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.0)}50%{box-shadow:0 0 0 6px rgba(239,68,68,.28)}}
+  .timer-ring::after{content:"";position:absolute;inset:4px;background:#0d1433;border-radius:50%}
+  .timer-ring span{position:relative;z-index:1}
+  .timer-ring.low{background:conic-gradient(var(--red) calc(var(--p)*1%), #232a55 0)}
+  .timer-ring.reading{background:conic-gradient(#38bdf8 calc(var(--p)*1%), #232a55 0)}
+  #timer-num{font-size:17px;font-weight:800}
+  body.host-mode #timer-num{font-size:21px}
+  .timer-phase-wrap{display:flex;flex-direction:column;gap:1px;min-width:118px}
+  .timer-phase-label{font-weight:900;font-size:15px;letter-spacing:.04em;text-transform:uppercase;line-height:1.1}
+  .timer-phase-label.reading{color:#7dd3fc}
+  .timer-phase-label.answering{color:var(--orange2)}
+  .timer-phase-label.low{color:var(--red)}
+  .timer-phase-sub{color:var(--muted);font-size:12.5px;line-height:1.25}
+  /* Two-phase banner — sits above the question, readable on stream */
+  .phase-banner{border-radius:14px;padding:13px 16px;margin-bottom:14px;text-align:center;border:1.5px solid var(--line);background:#0a0f2a}
+  .phase-banner .pb-phase{font-weight:900;font-size:clamp(17px,2.6vw,22px);letter-spacing:.02em;text-transform:uppercase;line-height:1.15}
+  .phase-banner .pb-detail{color:var(--muted);font-size:13.5px;line-height:1.4;margin-top:3px}
+  .phase-banner.reading{border-color:#38bdf8;background:rgba(56,189,248,.10)}
+  .phase-banner.reading .pb-phase{color:#7dd3fc}
+  .phase-banner.answering{border-color:var(--orange);background:rgba(247,147,26,.10)}
+  .phase-banner.answering .pb-phase{color:var(--orange2)}
+  .phase-banner.low{border-color:var(--red);background:var(--red-bg)}
+  .phase-banner.low .pb-phase{color:#fca5a5}
+  .phase-banner.locked{border-color:var(--gold);background:rgba(255,210,63,.08)}
+  .phase-banner.locked .pb-phase{color:var(--gold)}
+  .answers.reading-locked .answer{opacity:.82}
+  /* Anti-cheat house rules card */
+  .house-rules{background:linear-gradient(180deg,rgba(239,68,68,.10),rgba(239,68,68,.03));border:1.5px solid rgba(239,68,68,.55);border-radius:16px;padding:16px;margin:0 0 16px}
+  .house-rules h3{margin:0 0 4px;font-size:16px;color:#fca5a5}
+  .house-rules>p{margin:0 0 10px !important;font-size:13.5px !important;color:var(--muted);line-height:1.5}
+  .house-rules ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+  @media(max-width:560px){.house-rules ul{grid-template-columns:1fr}}
+  .house-rules li{font-size:14px;line-height:1.45;color:var(--text);padding-left:24px;position:relative}
+  .house-rules li::before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-weight:900}
+  .house-rules li.no::before{content:"✕";color:var(--red)}
+  .house-rules li b{color:#fff}
+  .house-rules .penalty{margin-top:12px;background:#0a0f2a;border:1px solid rgba(239,68,68,.5);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5;color:#fecaca}
+  body.host-mode .phase-banner .pb-phase{font-size:clamp(22px,6vw,30px)}
+  body.host-mode .phase-banner .pb-detail{font-size:16px}
+  body.host-mode .timer-phase-label{font-size:18px}
+  body.host-mode .timer-phase-sub{font-size:14px}
+  body.host-mode .house-rules li{font-size:16px}
+  body.host-mode .house-rules h3{font-size:19px}
+  /* Lifelines */
+  .lifelines{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px}
+  .lifeline{flex:1;min-width:140px;display:flex;align-items:center;gap:10px;text-align:left;background:var(--panel);border:1px solid var(--line);color:#fff;border-radius:999px;padding:9px 13px}
+  .lifeline:hover:not(:disabled){border-color:var(--orange);background:var(--panel2)}
+  .lifeline:disabled{opacity:.38;cursor:not-allowed;text-decoration:line-through}
+  .lifeline .lif-ico{width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:#fff;color:#111827;display:grid;place-items:center;font-weight:900;font-size:13px}
+  .lifeline b{font-size:13.5px;display:block;line-height:1.1}
+  .lifeline small{color:var(--muted);font-size:11.5px}
+  /* Question */
+  .q-label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange2);font-weight:800;margin-bottom:8px}
+  .question{font-size:clamp(20px,3.2vw,28px);line-height:1.25;font-weight:800;letter-spacing:-.015em;background:#0a0f2a;border:1px solid var(--line);border-radius:16px;padding:20px 18px;text-align:center;margin-bottom:14px;min-height:96px;display:flex;align-items:center;justify-content:center}
+  .answers{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media(max-width:620px){.answers{grid-template-columns:1fr}}
+  .answer{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--panel);border:1.5px solid var(--line);color:#fff;border-radius:999px;padding:13px 16px;font-size:16px;line-height:1.3}
+  .answer:hover:not(:disabled){border-color:#6b7bd1;background:var(--panel2)}
+  .answer .letter{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:var(--gold);color:#221a00;display:grid;place-items:center;font-weight:900}
+  .answer.selected{background:#7c2d12;border-color:var(--orange);box-shadow:0 0 0 3px rgba(247,147,26,.25)}
+  .answer.selected .letter{background:var(--orange);color:#fff}
+  .answer.correct{background:var(--green-bg);border-color:var(--green)}
+  .answer.correct .letter{background:var(--green);color:#fff}
+  .answer.wrong{background:var(--red-bg);border-color:var(--red)}
+  .answer.wrong .letter{background:var(--red);color:#fff}
+  .answer.hidden-answer{visibility:hidden;pointer-events:none}
+  .answer:disabled{cursor:default;opacity:1}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .actions .btn{flex:1;min-width:160px}
+  .status{min-height:26px;text-align:center;color:var(--muted);font-size:14.5px;margin-top:12px;line-height:1.45}
+  .status strong{color:#fff}
+  /* Sidebar ladder */
+  .sidebar{background:#0a0f2a;border:1px solid var(--line);border-radius:18px;padding:14px;position:sticky;top:14px}
+  .sidebar h3{margin:0 0 4px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .sidebar .sub{color:var(--muted2);font-size:12.5px;margin-bottom:10px;line-height:1.4}
+  .mobile-ladder-btn{display:none;width:100%;margin-top:12px}
+  @media(max-width:900px){.sidebar{display:none}.sidebar.open{display:block;position:static}.mobile-ladder-btn{display:block}}
+  /* Modals / panels */
+  .panel-box{display:none;background:#0a0f2a;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+  .panel-box.show{display:block}
+  .panel-box h4{margin:0 0 8px;font-size:16px}
+  .panel-box p{color:var(--muted);line-height:1.55;margin:0 0 10px;font-size:14.5px}
+  .poll-row{display:grid;grid-template-columns:28px 1fr 44px;gap:10px;align-items:center;margin:8px 0;font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .poll-bar{height:12px;background:#232a55;border-radius:999px;overflow:hidden}
+  .poll-fill{height:100%;background:var(--orange);border-radius:999px;transition:width .7s ease}
+  .satoshi-msg{display:flex;gap:12px;align-items:flex-start}
+  .satoshi-avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:var(--orange);display:grid;place-items:center;font-size:22px}
+  /* End */
+  .end-card{background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));border:1px solid var(--line);border-radius:20px;padding:26px 20px;text-align:center;margin-top:16px;position:relative;overflow:hidden}
+  .end-card .big{font-size:clamp(34px,6vw,56px);line-height:1;font-weight:900;letter-spacing:-.03em;margin:8px 0}
+  .end-card .big span{color:var(--gold)}
+  .winnings{background:#0a0f2a;border:1px solid rgba(255,210,63,.35);border-radius:16px;padding:16px;max-width:520px;margin:16px auto}
+  .winnings .sats{font-family:"IBM Plex Mono",monospace;font-size:28px;font-weight:700;color:var(--gold)}
+  .winnings .btc{font-family:"IBM Plex Mono",monospace;color:var(--muted);margin-top:4px}
+  .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .confetti i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(560px) rotate(720deg);opacity:0}}
+  .footer-note{color:var(--muted2);font-size:12.5px;text-align:center;line-height:1.6;margin-top:18px}
+  .kbd{font-family:"IBM Plex Mono",monospace;background:#232a55;padding:2px 6px;border-radius:6px;font-size:12px}
+  /* Host setup, inputs, leaderboard */
+  .host-setup{background:#0a0f2a;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+  .host-setup h3{margin:0 0 4px;font-size:15px}
+  .host-setup p{margin:0 0 12px !important;font-size:13.5px !important}
+  .setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.setup-grid{grid-template-columns:1fr}}
+  .field label{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+  .field input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:#fff;padding:12px 13px;font-size:16px;font-family:inherit}
+  .field input:focus{outline:2px solid var(--orange);border-color:transparent}
+  .field small{color:var(--muted2);font-size:12px;display:block;margin-top:5px;line-height:1.4}
+  .custom-brand{display:none;background:linear-gradient(90deg,rgba(247,147,26,.18),rgba(255,210,63,.10));border:1px solid rgba(255,210,63,.4);color:#ffe58a;border-radius:12px;padding:10px 14px;font-weight:800;font-size:17px;text-align:center;margin-top:12px;letter-spacing:.01em}
+  .custom-brand.show{display:block}
+  .brand-custom-line{display:none;color:var(--gold);font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+  .brand-custom-line.show{display:block}
+  .header-controls{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  .board-box{background:#0a0f2a;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+  .board-box h3{margin:0 0 4px;font-size:15px}
+  .board-box .sub2{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px}
+  .board-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .board-list li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
+  .board-list .who{font-weight:700;overflow-wrap:anywhere}
+  .board-list .when{color:var(--muted2);font-size:12px;display:block;font-weight:500}
+  .board-list .amt{font-family:"IBM Plex Mono",monospace;color:var(--gold);font-weight:700;white-space:nowrap}
+  .board-empty{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
+  /* Soundboard */
+  .soundboard{background:#0a0f2a;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:16px}
+  .soundboard h4{margin:0 0 4px;font-size:14px}
+  .soundboard p{color:var(--muted);font-size:12.5px;margin:0 0 10px;line-height:1.45}
+  .sb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  @media(max-width:620px){.sb-grid{grid-template-columns:repeat(2,1fr)}}
+  .sb-btn{background:var(--panel);border:1px solid var(--line);color:#fff;border-radius:12px;padding:11px 8px;font-weight:700;font-size:14px}
+  .sb-btn:hover{border-color:var(--orange);background:var(--panel2)}
+  .sb-btn:active{transform:scale(.97)}
+  /* Fastest Finger */
+  .ff-card{background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:16px}
+  .ff-options{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+  @media(max-width:620px){.ff-options{grid-template-columns:1fr}}
+  .ff-opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--panel);border:1.5px solid var(--line);color:#fff;border-radius:14px;padding:15px 16px;font-size:16px;line-height:1.3}
+  .ff-opt .seq{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#232a55;color:#fff;display:grid;place-items:center;font-weight:900}
+  .ff-opt.picked{border-color:var(--orange);background:#7c2d12}
+  .ff-opt.picked .seq{background:var(--orange)}
+  .ff-opt.revealed-correct{border-color:var(--green);background:var(--green-bg)}
+  .ff-opt:disabled{cursor:default;opacity:1}
+  /* Contestant drawing wheel */
+  .wheel-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px;margin-top:16px;align-items:start}
+  @media(max-width:820px){.wheel-layout{grid-template-columns:1fr}}
+  .field textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:#fff;padding:12px 13px;font-size:15px;font-family:inherit;resize:vertical;min-height:190px;line-height:1.5}
+  .field textarea:focus{outline:2px solid var(--orange);border-color:transparent}
+  .wheel-stage{text-align:center}
+  .wheel-pointer{width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:26px solid var(--gold);margin:0 auto -10px;position:relative;z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+  #wheel-canvas{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+  .wheel-winner{display:none;background:linear-gradient(90deg,rgba(247,147,26,.18),rgba(255,210,63,.10));border:1.5px solid var(--gold);border-radius:16px;padding:16px;text-align:center;margin-top:16px}
+  .wheel-winner.show{display:block}
+  .wheel-winner .ww-label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange2);font-weight:800}
+  .wheel-winner .ww-name{font-size:clamp(28px,5vw,42px);font-weight:900;color:var(--gold);line-height:1.1;margin:4px 0;overflow-wrap:anywhere}
+  .wheel-winner .ww-sub{color:var(--muted);font-size:14px;line-height:1.5}
+  body.host-mode .wheel-winner .ww-name{font-size:clamp(34px,8vw,48px)}
+  body.host-mode #wheel-canvas{max-width:560px}
+  body.host-mode .field textarea{font-size:17px}
+  /* Bonus offer */
+  .bonus-offer{display:none;background:linear-gradient(180deg,rgba(247,147,26,.16),rgba(255,210,63,.06));border:1.5px solid var(--gold);border-radius:16px;padding:18px;max-width:560px;margin:0 auto 16px;position:relative;z-index:2}
+  .bonus-offer.show{display:block}
+  .bonus-offer h3{margin:0 0 6px;font-size:20px}
+  .bonus-offer p{color:var(--muted);line-height:1.55;margin:0 0 14px;font-size:14.5px}
+  .end-name-line{font-size:17px;font-weight:800;color:var(--gold);margin-top:6px;min-height:22px}
+  /* Big-screen host mode — tall portrait, jumbo type for TikTok Live */
+  body.host-mode .wrap{max-width:600px;padding:10px 12px 32px}
+  body.host-mode .brand h1{font-size:clamp(30px,8vw,44px)}
+  body.host-mode .brand p{font-size:16px}
+  body.host-mode .hero h2{font-size:clamp(30px,7.5vw,40px)}
+  body.host-mode .hero p{font-size:18px}
+  body.host-mode .game-layout{grid-template-columns:1fr}
+  body.host-mode .sidebar{display:none !important}
+  body.host-mode .mobile-ladder-btn{display:none !important}
+  body.host-mode .stage{padding:20px 16px}
+  body.host-mode .question{font-size:clamp(28px,7vw,38px);line-height:1.3;min-height:170px;padding:26px 18px}
+  body.host-mode .answers{grid-template-columns:1fr;gap:13px}
+  body.host-mode .answer{font-size:21px;padding:19px 18px;line-height:1.35}
+  body.host-mode .answer .letter{width:42px;height:42px;flex-basis:42px;font-size:18px}
+  body.host-mode .q-label{font-size:15px}
+  body.host-mode .pill{font-size:15px;padding:10px 13px}
+  body.host-mode .status{font-size:17px}
+  body.host-mode .btn{font-size:18px;padding:16px 20px}
+  body.host-mode .lifeline b{font-size:16px}
+  body.host-mode .lifeline small{font-size:13px}
+  body.host-mode .sb-btn{font-size:16px;padding:15px 8px}
+  body.host-mode .timer-ring{width:72px;height:72px;flex-basis:72px}
+  body.host-mode .ff-opt{font-size:19px;padding:18px}
+  body.host-mode .end-card .big{font-size:clamp(38px,9vw,54px)}
+  /* Category picker */
+  .cat-picker{background:#0a0f2a;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+  .cat-picker h3{margin:0 0 4px;font-size:15px}
+  .cat-picker>p{margin:0 0 12px !important;font-size:13.5px !important;color:var(--muted);line-height:1.5}
+  .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  @media(max-width:560px){.cat-grid{grid-template-columns:1fr}}
+  .cat-btn{display:flex;gap:11px;align-items:flex-start;text-align:left;background:var(--panel);border:1.5px solid var(--line);color:#fff;border-radius:14px;padding:12px 13px;width:100%}
+  .cat-btn:hover{border-color:#6b7bd1;background:var(--panel2)}
+  .cat-btn.selected{border-color:var(--orange);background:#2a1a05;box-shadow:0 0 0 3px rgba(247,147,26,.22)}
+  .cat-btn .cat-ico{font-size:22px;line-height:1;flex:0 0 28px;text-align:center}
+  .cat-btn b{display:block;font-size:15px;line-height:1.15}
+  .cat-btn small{color:var(--muted);font-size:12.5px;line-height:1.4;display:block;margin-top:3px}
+  .cat-btn.selected small{color:#ffcf7a}
+  .cat-btn .check{margin-left:auto;flex:0 0 auto;font-size:13px;color:var(--orange2);font-weight:900;display:none}
+  .cat-btn.selected .check{display:block}
+  body.host-mode .cat-btn b{font-size:17px}
+  body.host-mode .cat-btn small{font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <div class="btc-badge">₿</div>
+    <div>
+      <div class="brand-custom-line" id="brand-custom-line"></div>
+      <h1>The Satoshi<br><span>Standoff</span></h1>
+      <p>15 questions — Bitcoin only. 3 lifelines. Walk away anytime — or stack your way to the top prize.</p>
+      <div class="top-prize">🏆 TOP PRIZE &nbsp; 100,000 SATS &nbsp;•&nbsp; 0.001 BTC</div>
+      <div class="header-controls">
+        <button class="pill" id="btn-host-mode" style="cursor:pointer" title="Toggle the big-screen portrait host layout for TikTok Live">📺 Host mode: off</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- START -->
+  <section id="screen-start" class="screen active">
+    <div class="hero">
+      <div class="hero-grid">
+        <div>
+          <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange2);font-weight:800">The Bitcoin quiz show</div>
+          <h2>Answer 15 questions.<br>Win <em>The Satoshi Standoff.</em></h2>
+          <p>Every question is about <strong style="color:#fff">Bitcoin</strong> — Satoshi, mining, halvings, Lightning, nodes and BIPs. Early rungs are the basics, the middle gets technical, and the top five are whale-level. Get one wrong and you drop back to the last safe haven you passed — and if you haven't passed one yet, you get nothing. Think you know Bitcoin? Prove it.</p>
+          <div class="rules">
+            <div class="rule"><span class="ico">🛟</span><b>Safe havens — every 5 questions</b><span>Lock in <strong style="color:#fff">1,000 sats</strong> at Question 5 and <strong style="color:#fff">32,000 sats</strong> at Question 10. Miss a question and you drop to the last haven you passed: <strong style="color:#fff">miss before Q5 = nothing (0 sats)</strong>, miss on Q6–Q10 = 1,000 sats, miss on Q11–Q15 = 32,000 sats.</span></div>
+            <div class="rule"><span class="ico">📞</span><b>3 lifelines, once each</b><span><strong style="color:#fff">50:50</strong> removes two wrong answers. <strong style="color:#fff">Ask the Audience</strong> polls the crowd. <strong style="color:#fff">Phone Satoshi</strong> gives you a hint — if he's feeling generous.</span></div>
+            <div class="rule"><span class="ico">🚶</span><b>Walk away anytime</b><span>Don't like a question? Walk away before you lock in and keep everything you've stacked so far.</span></div>
+            <div class="rule"><span class="ico">⏱️</span><b>75 seconds per question — no time to look it up</b><span>Every question runs on a <strong style="color:#fff">two-phase 75-second clock</strong>: first <strong style="color:#fff">15 seconds of reading time</strong> to read the question and all four answers — no answering or locking in yet — then <strong style="color:#fff">60 seconds to answer</strong>, think out loud, and use a lifeline. If the 60 seconds run out it counts as a miss: you drop to your last safe haven, or nothing if you haven't reached one yet.</span></div>
+            <div class="rule"><span class="ico">🔊</span><b>Full quiz-show sound</b><span>Dramatic question stings, a pulsing suspense bed that rises as the money climbs, the lock-in tension swell, and the big correct / wrong hits — just like the TV show. Sound starts when you press Start (tap the speaker in the game to mute).</span></div>
+            <div class="rule"><span class="ico">⚡</span><b>Fastest Finger first</b><span>Open the show with a quick ordering question to pick who plays — tap the four answers in the right order, fastest correct player takes the hot seat.</span></div>
+            <div class="rule"><span class="ico">🎡</span><b>The live member drawing</b><span>Every Discord member is <strong style="color:#fff">auto-entered</strong> into the contestant drawing each show — paste the member list into the drawing wheel, spin it live, and the winner takes the hot seat. They must be watching and respond within ~2 minutes or it's a redraw. Plus one <strong style="color:#fff">free slot</strong> from the live chat via Fastest Finger every show — no purchase needed to get a shot at playing.</span></div>
+            <div class="rule"><span class="ico">🎲</span><b>Double or nothing</b><span>Clear all 15 and you get one bonus question: answer it right to <strong style="color:#fff">double the prize to 200,000 sats</strong> — miss it and you leave with nothing. Or just take the 100,000.</span></div>
+          </div>
+
+          <div class="house-rules" id="house-rules">
+            <h3>🚫 House rules — no cheating</h3>
+            <p>Read these out loud before the contestant plays. Every player agrees to them by taking the hot seat:</p>
+            <ul>
+              <li><b>Camera on</b> for the whole game — stay on video from Question 1 to the end.</li>
+              <li class="no"><b>No earbuds or headphones</b> — nobody feeding you answers in your ear.</li>
+              <li><b>Phone face-down in view</b> — on the table where the camera can see it, the whole game.</li>
+              <li><b>Think out loud</b> while you answer — talk through your reasoning on every question.</li>
+              <li class="no"><b>No looking up answers</b> — no searching, no second screen, no help off-camera.</li>
+              <li><b>The host's call is final</b> — if the host says a question is void, that's the ruling.</li>
+            </ul>
+            <div class="penalty">⚠️ <strong>Caught looking up answers?</strong> No prize, you lose your Discord membership, and you're banned from future drawings. The 75-second clock (15 to read, 60 to answer) is built so there's no time to search anyway — know it or walk away.</div>
+          </div>
+
+          <div class="cat-picker" id="cat-picker">
+            <h3>🎯 Bitcoin only</h3>
+            <p>Bitcoin only in this edition. Difficulty climbs: Q1–5 basics, Q6–10 intermediate, Q11–15 expert level. <strong style="color:#fff">The bank now holds <span id="bank-count">0</span> questions</strong> and the game remembers what you've already been asked on this device, always dealing fresh questions first.</p>
+            <div class="cat-grid" role="radiogroup" aria-label="Question category">
+              <button class="cat-btn selected" data-cat="bitcoin" role="radio" aria-checked="true"><span class="cat-ico">₿</span><span><b>Bitcoin</b><small>BTC only — Satoshi, mining, halvings, Lightning &amp; BIPs.</small></span><span class="check">✓</span></button>
+            </div>
+            <p style="margin:10px 0 0 !important;font-size:13px !important">Playing: <strong style="color:#fff" id="cat-current-label">₿ Bitcoin</strong></p>
+          </div>
+
+          <div class="host-setup">
+            <h3>🎙️ Host setup</h3>
+            <p>Set these before you go live — they carry through the whole show.</p>
+            <div class="setup-grid">
+              <div class="field">
+                <label for="input-contestant">Contestant's name</label>
+                <input id="input-contestant" type="text" maxlength="40" placeholder="e.g. @satoshi_fan99" autocomplete="off">
+                <small>Shown on the win / end screen — “Congratulations, @name!” — and on the winners board.</small>
+              </div>
+              <div class="field">
+                <label for="input-showname">Your show name (branding)</label>
+                <input id="input-showname" type="text" maxlength="60" placeholder="e.g. Satoshi's Sat Stack Show" autocomplete="off">
+                <small>Your own show name, shown right here on the start screen above the game title. Saved on this device for next time.</small>
+              </div>
+            </div>
+            <div class="custom-brand" id="custom-brand-display"></div>
+          </div>
+
+          <button class="btn btn-primary" id="btn-start" style="width:100%;font-size:18px;padding:16px">▶ &nbsp;Start stacking — Question 1 for 100 sats</button>
+          <button class="btn btn-ghost" id="btn-start-ff" style="width:100%;font-size:16px;padding:14px;margin-top:10px">⚡ &nbsp;Fastest Finger first — pick who plays</button>
+          <button class="btn btn-ghost" id="btn-start-wheel" style="width:100%;font-size:16px;padding:14px;margin-top:10px">🎡 &nbsp;Contestant drawing — spin the member wheel</button>
+
+          <div class="soundboard" style="margin-top:16px">
+            <h4>🎛️ Host soundboard</h4>
+            <p>Tap anytime — before the show, between questions, whenever the moment needs it.</p>
+            <div class="sb-grid">
+              <button class="sb-btn" data-sound="applause">👏 Applause</button>
+              <button class="sb-btn" data-sound="drumroll">🥁 Drumroll</button>
+              <button class="sb-btn" data-sound="gasp">😲 Gasp</button>
+              <button class="sb-btn" data-sound="cheer">🎉 Cheer</button>
+              <button class="sb-btn" data-sound="aww">😞 Aww</button>
+              <button class="sb-btn" data-sound="coin">🪙 Cha-ching</button>
+              <button class="sb-btn" data-sound="sting">🎬 Sting</button>
+              <button class="sb-btn" data-sound="tension">⏳ Tension</button>
+            </div>
+          </div>
+
+          <div class="board-box">
+            <h3>🏆 Winners board</h3>
+            <p class="sub2">Past winners from this device and what they took home — newest first. Saved in this browser, so it's still here next show.</p>
+            <ul class="board-list" id="leaderboard-list"></ul>
+            <p class="board-empty" id="leaderboard-empty">No winners yet — your first champion lands here.</p>
+            <button class="btn btn-ghost" id="btn-clear-board" style="margin-top:10px;font-size:13px;padding:9px 14px;min-height:38px">Clear winners board</button>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted2);margin-top:10px;text-align:center">Just for fun — a quiz game. Prizes shown are the in-game amounts set for the show.</p>
+        </div>
+        <div class="mini-ladder">
+          <h3>💰 Prize ladder</h3>
+          <ul class="ladder-list" id="start-ladder"></ul>
+          <p style="color:var(--muted);font-size:12.5px;line-height:1.5;margin:10px 2px 0">◆ = safe haven at Q5 (1,000 sats) and Q10 (32,000 sats). Miss before Q5 and you get nothing; after that a miss drops you to the last haven you passed. The top prize is <strong style="color:#fff">100,000 sats = 0.001 BTC</strong> — no whole coin, just a serious stack of sats.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FASTEST FINGER -->
+  <section id="screen-ff" class="screen">
+    <div class="ff-card">
+      <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange2);font-weight:800">⚡ Fastest Finger First</div>
+      <h2 style="font-size:clamp(24px,4vw,34px);line-height:1.1;margin:8px 0 8px">Who takes the hot seat?</h2>
+      <p style="color:var(--muted);line-height:1.6;margin:0 0 6px;max-width:640px">Host: read the question out loud, then have your hopefuls shout — or tap — the four answers <strong style="color:#fff">in the correct order</strong>. First one to get the full order right plays the main game. The clock starts when the question appears.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px">
+        <span class="pill">⏱️ Time <strong id="ff-time">0.0s</strong></span>
+        <span class="pill gold">Tap all 4 in order</span>
+      </div>
+      <div class="q-label" id="ff-label" style="margin-top:12px">Put these in order</div>
+      <div class="question" id="ff-question">Loading…</div>
+      <div class="ff-options" id="ff-options"></div>
+      <div class="status" id="ff-status">Tap the answers in order — earliest / smallest first.</div>
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-ff-main" disabled>▶ Start the main game</button>
+        <button class="btn btn-ghost" id="btn-ff-another">↻ Another Fastest Finger</button>
+        <button class="btn btn-ghost" id="btn-ff-back">← Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTESTANT DRAWING WHEEL -->
+  <section id="screen-wheel" class="screen">
+    <div class="ff-card">
+      <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange2);font-weight:800">🎡 Contestant Drawing</div>
+      <h2 style="font-size:clamp(24px,4vw,34px);line-height:1.1;margin:8px 0 8px">Spin the wheel. Pick tonight's player.</h2>
+      <p style="color:var(--muted);line-height:1.6;margin:0;max-width:680px">Every Discord member is <strong style="color:#fff">automatically entered</strong> — being a member is the entry. Paste the member list below, spin it live on stream, and whoever it lands on comes up on the panel and plays. <strong style="color:#fff">Must be present:</strong> the winner has about 2 minutes to respond in chat, or you spin again. One entry per member per show. And keep one free slot per show for the live chat (Fastest Finger) — the free path is what keeps this a legit promotion, and it's where your next members come from.</p>
+
+      <div class="wheel-winner" id="wheel-winner">
+        <div class="ww-label">🎉 Tonight's contestant</div>
+        <div class="ww-name" id="wheel-winner-name"></div>
+        <div class="ww-sub">They've got ~2 minutes to answer in chat — no answer, hit “Remove &amp; respin” and draw again.</div>
+      </div>
+
+      <div class="wheel-layout">
+        <div>
+          <div class="field">
+            <label for="wheel-names">Member names — one per line</label>
+            <textarea id="wheel-names" placeholder="@member1&#10;@member2&#10;@member3" autocomplete="off" spellcheck="false"></textarea>
+            <small><span id="wheel-count">0</span> entries on the wheel. Duplicate names are counted once. The list is saved on this device, ready for next show.</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn btn-ghost" id="btn-wheel-shuffle" style="font-size:14px;padding:10px 16px">🔀 Shuffle order</button>
+            <button class="btn btn-ghost" id="btn-wheel-clear" style="font-size:14px;padding:10px 16px">Clear list</button>
+          </div>
+        </div>
+        <div class="wheel-stage">
+          <div class="wheel-pointer"></div>
+          <canvas id="wheel-canvas" width="1040" height="1040" role="img" aria-label="Contestant drawing wheel"></canvas>
+          <button class="btn btn-primary" id="btn-wheel-spin" style="width:100%;font-size:18px;padding:16px;margin-top:12px">🎡 Spin the wheel</button>
+          <div class="status" id="wheel-status">Add at least 2 member names to spin.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-gold" id="btn-wheel-hotseat" disabled style="flex:1;min-width:170px">▶ Put winner in the hot seat</button>
+            <button class="btn btn-ghost" id="btn-wheel-remove" disabled style="flex:1;min-width:170px">✕ Remove winner &amp; respin</button>
+          </div>
+          <button class="btn btn-ghost" id="btn-wheel-back" style="width:100%;margin-top:10px">← Back to start</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="screen-game" class="screen">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="hud">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="pill">Question <strong id="hud-q">1</strong> of 15</span>
+            <span class="pill" id="hud-cat">₿ Bitcoin</span>
+            <span class="pill gold">Playing for <strong id="hud-playing">100 sats</strong></span>
+            <span class="pill">Guaranteed <strong id="hud-guaranteed">0 sats</strong></span>
+          </div>
+          <div class="timer-wrap"><button class="pill" id="btn-sound" style="cursor:pointer" title="Turn the show sounds on or off">🔊 Sound on</button><div class="timer-phase-wrap"><div class="timer-phase-label reading" id="timer-phase-label">📖 Reading</div><div class="timer-phase-sub" id="timer-phase-sub">15 sec to read — no answering yet</div></div><div class="timer-ring reading" id="timer-ring" style="--p:100"><span id="timer-num">15</span></div></div>
+        </div>
+
+        <div class="lifelines">
+          <button class="lifeline" id="life-5050"><span class="lif-ico">50</span><span><b>50:50</b><small>Remove 2 wrong answers</small></span></button>
+          <button class="lifeline" id="life-audience"><span class="lif-ico">👥</span><span><b>Ask the Audience</b><small>See the crowd's vote</small></span></button>
+          <button class="lifeline" id="life-phone"><span class="lif-ico">₿</span><span><b>Phone Satoshi</b><small>Get a hint</small></span></button>
+        </div>
+
+        <div class="phase-banner reading" id="phase-banner" role="status" aria-live="polite">
+          <div class="pb-phase" id="phase-banner-phase">📖 Reading time — 15 seconds</div>
+          <div class="pb-detail" id="phase-banner-detail">Read the question and all four answers. No answering, no lifelines, no locking in yet.</div>
+        </div>
+
+        <div class="q-label" id="q-label">Question 1 • 100 sats</div>
+        <div class="question" id="question-text">Loading…</div>
+        <div class="answers" id="answers"></div>
+
+        <div class="panel-box" id="audience-panel">
+          <h4>👥 Audience vote</h4>
+          <div id="poll-rows"></div>
+          <p style="margin-top:8px">The crowd isn't always right — especially on the hard ones.</p>
+        </div>
+        <div class="panel-box" id="phone-panel">
+          <div class="satoshi-msg"><div class="satoshi-avatar">₿</div><div><h4 style="margin:0 0 6px">📞 Satoshi is on the line…</h4><p id="phone-text" style="margin:0"></p></div></div>
+        </div>
+        <div class="panel-box" id="walk-panel">
+          <h4>Walk away with <span id="walk-amount" style="color:var(--gold)"></span>?</h4>
+          <p>You'll keep what you've stacked so far and the game ends. Or go back and lock in an answer for the next rung.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" id="btn-walk-confirm" style="flex:1">Yes, walk away</button><button class="btn btn-ghost" id="btn-walk-cancel" style="flex:1">Keep playing</button></div>
+        </div>
+
+        <div class="status" id="status">Pick an answer, then lock it in.</div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-lock" disabled>🔒 Lock in final answer</button>
+          <button class="btn btn-ghost" id="btn-walk">🚶 Walk away</button>
+        </div>
+        <button class="btn btn-ghost mobile-ladder-btn" id="btn-toggle-ladder">💰 Show prize ladder</button>
+
+        <div class="soundboard">
+          <h4>🎛️ Host soundboard</h4>
+          <p>Play the crowd like a real host — these work anytime, even mid-question.</p>
+          <div class="sb-grid">
+            <button class="sb-btn" data-sound="applause">👏 Applause</button>
+            <button class="sb-btn" data-sound="drumroll">🥁 Drumroll</button>
+            <button class="sb-btn" data-sound="gasp">😲 Gasp</button>
+            <button class="sb-btn" data-sound="cheer">🎉 Cheer</button>
+            <button class="sb-btn" data-sound="aww">😞 Aww</button>
+            <button class="sb-btn" data-sound="coin">🪙 Cha-ching</button>
+            <button class="sb-btn" data-sound="sting">🎬 Sting</button>
+            <button class="sb-btn" data-sound="tension">⏳ Tension</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sidebar" id="sidebar">
+        <h3>Prize ladder</h3>
+        <div class="sub">◆ Safe havens at Q5 (1,000 sats) and Q10 (32,000 sats). A miss drops you to the last one you passed — before Q5, that's nothing.</div>
+        <ul class="ladder-list" id="game-ladder"></ul>
+        <div style="margin-top:12px;background:#121a42;border:1px solid var(--line);border-radius:12px;padding:12px">
+          <div style="font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:700">You've stacked</div>
+          <div id="stacked-amount" style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:var(--gold);margin-top:2px">0 sats</div>
+          <div id="stacked-btc" style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted)">0.00000000 BTC</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section id="screen-end" class="screen">
+    <div class="end-card" id="end-card">
+      <div class="confetti" id="confetti"></div>
+      <div id="end-emoji" style="font-size:52px">🏆</div>
+      <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange2);font-weight:800" id="end-kicker">Game over</div>
+      <div class="end-name-line" id="end-name-line"></div>
+      <div class="big" id="end-title">You did it!</div>
+      <p id="end-message" style="color:var(--muted);line-height:1.6;max-width:560px;margin:0 auto"></p>
+      <div class="winnings">
+        <div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700">You walk away with</div>
+        <div class="sats" id="end-sats">0 sats</div>
+        <div class="btc" id="end-btc">0.00000000 BTC</div>
+        <div id="end-detail" style="color:var(--muted);font-size:13.5px;margin-top:8px;line-height:1.5"></div>
+      </div>
+      <div id="end-reveal" style="max-width:560px;margin:0 auto 14px;text-align:left"></div>
+
+      <div class="bonus-offer" id="bonus-offer">
+        <h3>🎲 Double or Nothing?</h3>
+        <p>One final bonus question. Get it right and the prize <strong style="color:#fff">doubles to 200,000 sats</strong>. Get it wrong — or run out of time — and you leave with <strong style="color:#fff">nothing</strong>. No lifelines on the bonus. Feeling brave?</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-gold" id="btn-bonus-play" style="flex:1;min-width:180px">🎲 Risk it — play for 200,000</button>
+          <button class="btn btn-ghost" id="btn-bonus-take" style="flex:1;min-width:180px">Take the 100,000 sats</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:relative;z-index:2">
+        <button class="btn btn-primary" id="btn-again" style="min-width:200px">↻ Play again</button>
+        <button class="btn btn-ghost" id="btn-home" style="min-width:160px">🏠 Back to start</button>
+      </div>
+
+      <div class="soundboard" style="text-align:left;max-width:560px;margin:16px auto 0">
+        <h4>🎛️ Host soundboard</h4>
+        <p>Celebrate (or commiserate) out loud.</p>
+        <div class="sb-grid">
+          <button class="sb-btn" data-sound="applause">👏 Applause</button>
+          <button class="sb-btn" data-sound="drumroll">🥁 Drumroll</button>
+          <button class="sb-btn" data-sound="gasp">😲 Gasp</button>
+          <button class="sb-btn" data-sound="cheer">🎉 Cheer</button>
+          <button class="sb-btn" data-sound="aww">😞 Aww</button>
+          <button class="sb-btn" data-sound="coin">🪙 Cha-ching</button>
+          <button class="sb-btn" data-sound="sting">🎬 Sting</button>
+          <button class="sb-btn" data-sound="tension">⏳ Tension</button>
+        </div>
+      </div>
+
+      <div class="board-box" style="text-align:left;max-width:560px;margin:16px auto 0">
+        <h3>🏆 Winners board</h3>
+        <p class="sub2">Past winners from this device — newest first.</p>
+        <ul class="board-list" id="leaderboard-end"></ul>
+        <p class="board-empty" id="leaderboard-end-empty">No winners yet.</p>
+      </div>
+    </div>
+    <p class="footer-note">The Satoshi Standoff — 100,000 sats = 0.001 BTC = 100,000 / 100,000,000 of a Bitcoin.<br>1 BTC = 100,000,000 sats. Stack wisely. Not financial advice — just a game.</p>
+  </section>
+</div>
+
+<script>
+var LADDER = [
+  {sats:100, label:"100 sats"},
+  {sats:200, label:"200 sats"},
+  {sats:300, label:"300 sats"},
+  {sats:500, label:"500 sats"},
+  {sats:1000, label:"1,000 sats", safe:true},
+  {sats:2000, label:"2,000 sats"},
+  {sats:4000, label:"4,000 sats"},
+  {sats:8000, label:"8,000 sats"},
+  {sats:16000, label:"16,000 sats"},
+  {sats:32000, label:"32,000 sats", safe:true},
+  {sats:45000, label:"45,000 sats"},
+  {sats:60000, label:"60,000 sats"},
+  {sats:75000, label:"75,000 sats"},
+  {sats:90000, label:"90,000 sats"},
+  {sats:100000, label:"100,000 sats", top:true}
+];
+function satsToBtc(s){ return (s/100000000).toFixed(8).replace(/0+$/,'').replace(/\.$/,'.0') + " BTC"; }
+function fmtSats(s){ return s.toLocaleString('en-US') + " sats"; }
+
+/* All-crypto bank, deliberately tiered: Q1–5 basics, Q6–10 intermediate, Q11–15 expert/whale level. */
+var BANK = {
+  easy: [
+    {q:"Who is credited with creating Bitcoin?", a:["Satoshi Nakamoto","Vitalik Buterin","Elon Musk","Charles Hoskinson"], c:0, why:"Satoshi Nakamoto published the Bitcoin whitepaper in 2008 and launched the network in 2009."},
+    {q:"What is the maximum number of Bitcoin that will ever exist?", a:["21 million","100 million","No limit — it's infinite","1 billion"], c:0, why:"Bitcoin's supply is hard-capped at 21 million coins in its code."},
+    {q:"In what year was the Bitcoin network launched?", a:["2009","2013","2017","2005"], c:0, why:"The Genesis Block was mined on January 3, 2009."},
+    {q:"What is the smallest unit of a Bitcoin called?", a:["A satoshi (sat)","A wei","A gwei","A bitcent"], c:0, why:"1 BTC = 100,000,000 satoshis, named after Satoshi Nakamoto."},
+    {q:"What is Bitcoin's three-letter ticker symbol?", a:["BTC","BTN","BIT","BCN"], c:0, why:"BTC is Bitcoin's ticker on exchanges worldwide."},
+    {q:"In 2010, 10,000 BTC were famously traded for what?", a:["Two pizzas","A house","A Lamborghini","A private jet"], c:0, why:"Laszlo Hanyecz paid 10,000 BTC for two Papa John's pizzas — now celebrated as Bitcoin Pizza Day (May 22)."},
+    {q:"In crypto slang, what does “HODL” encourage you to do?", a:["Hold on and not sell","Sell everything quickly","Day-trade every hour","Lend your coins out"], c:0, why:"HODL came from a 2013 forum typo of “hold” and became “Hold On for Dear Life.”"},
+    {q:"What do you need to control the coins in a self-custody wallet?", a:["Your private key / seed phrase","Your email password","A bank account number","Your exchange username"], c:0, why:"Whoever holds the private keys controls the coins — that's why “not your keys, not your coins.”"},
+    {q:"Which of these is a hardware wallet?", a:["Ledger","Coinbase app","MetaMask browser tab","A paper bank statement"], c:0, why:"Ledger (and Trezor) are hardware wallets that keep your keys offline."},
+    {q:"What is a blockchain, in simple terms?", a:["A shared, public ledger of transactions","A type of bank vault","A video game currency","A stock certificate"], c:0, why:"A blockchain is a distributed ledger — copies are held by thousands of computers, not one bank."},
+    {q:"What is Ethereum's ticker symbol?", a:["ETH","ETC","ETM","EHR"], c:0, why:"ETH is Ether, Ethereum's native coin. ETC is Ethereum Classic, the 2016 fork."},
+    {q:"Coins kept offline, away from the internet, are said to be in what?", a:["Cold storage","A hot wallet","The mempool","A liquidity pool"], c:0, why:"Cold storage means the keys never touch an internet-connected device."}
+  ],
+  medium: [
+    {q:"The Bitcoin halving cuts the block reward in half every how many blocks?", a:["210,000 blocks","100,000 blocks","1,000,000 blocks","21,000 blocks"], c:0, why:"The reward halves every 210,000 blocks — roughly every 4 years. 50 → 25 → 12.5 → 6.25 → 3.125 BTC."},
+    {q:"How often does Bitcoin retarget its mining difficulty?", a:["Every 2,016 blocks (about 2 weeks)","Every 24 hours","Every 210,000 blocks","Only when miners vote for it"], c:0, why:"Difficulty retargets every 2,016 blocks to hold the average block time near 10 minutes, however much hashrate joins or leaves."},
+    {q:"What does UTXO stand for?", a:["Unspent Transaction Output","Universal Token Exchange Order","United Transaction Verification Object","Unverified Transfer Output"], c:0, why:"Bitcoin doesn't track account balances — your wallet adds up UTXOs, the unspent outputs you can spend."},
+    {q:"SegWit — Segregated Witness — mainly did what?", a:["Separated signature data from transaction data, fixing malleability and adding capacity","Raised the cap to 42 million","Replaced Proof of Work","Made Bitcoin anonymous"], c:0, why:"SegWit (2017, BIP-141) moved witness data out of the base block, fixing transaction malleability and enabling Lightning."},
+    {q:"In mining, what is the “nonce”?", a:["A number miners change over and over hunting for a valid block hash","The miner's username","The block reward wallet","A type of ASIC chip"], c:0, why:"Miners vary the nonce (and other fields) until the block hash falls below the difficulty target."},
+    {q:"What is the mempool?", a:["Where valid but unconfirmed transactions wait to be mined","A mining pool's head office","A wallet's backup file","Ethereum's staking queue"], c:0, why:"Transactions broadcast to the network sit in each node's mempool until a miner includes them in a block."},
+    {q:"A 2-of-3 multisig wallet means what?", a:["Any 2 of 3 keys must sign to spend","2 coins in, 3 coins out","The wallet holds exactly 3 coins","It needs 2 passwords and 3 emails"], c:0, why:"Multisig spreads control across keys — 2 of the 3 listed keys must sign a transaction for it to be valid."},
+    {q:"Native SegWit Bitcoin addresses (Bech32) start with which characters?", a:["bc1q","1","3","bc1p"], c:0, why:"Legacy starts with 1, P2SH with 3, native SegWit (Bech32) with bc1q — and Taproot with bc1p."},
+    {q:"Ethereum's “gas” pays for what?", a:["Computation and storage on the network","Physical fuel for mining rigs","Exchange withdrawal insurance","Bitcoin transaction fees"], c:0, why:"Every Ethereum operation costs gas, priced in gwei, paid in ETH to validators."},
+    {q:"A “51% attack” is when someone controls…", a:["A majority of a Proof-of-Work network's hashrate","51% of all coins ever mined","51 exchange accounts","51% of a company's shares"], c:0, why:"With majority hashrate an attacker can reorganise recent blocks and double-spend — they still can't forge your signature or mint coins from nothing."},
+    {q:"What is a soft fork, compared with a hard fork?", a:["A backwards-compatible upgrade — old nodes still accept new blocks","An upgrade every node must take or be kicked off","A fork that creates two permanent coins every time","A temporary test network"], c:0, why:"SegWit and Taproot were soft forks: tighter rules that older nodes still recognise as valid. Hard forks (like Bitcoin Cash, 2017) split the chain."},
+    {q:"In 2022, Ethereum's Merge switched it from Proof of Work to what — cutting its energy use by ~99.9%?", a:["Proof of Stake","Proof of Authority","Proof of History","Delegated Proof of Stake"], c:0, why:"The Merge (Sept 15, 2022) retired Ethereum mining in favour of validators staking ETH."}
+  ],
+  hard: [
+    {q:"What exact headline is embedded in Bitcoin's Genesis Block?", a:["“The Times 03/Jan/2009 Chancellor on brink of second bailout for banks”","“The Times 03/Jan/2009 Chancellor rules out second bailout for banks”","“Financial Times 01/Jan/2009 Banks face collapse as crisis deepens”","“The Guardian 03/Jan/2009 Bitcoin launched amid banking crisis”"], c:0, why:"Satoshi embedded that Times headline in block 0's coinbase — a timestamp, and a pointed comment on why Bitcoin exists."},
+    {q:"Bitcoin's digital signatures are built on which elliptic curve?", a:["secp256k1","secp256r1 (NIST P-256)","Curve25519","secp384r1"], c:0, why:"Bitcoin uses ECDSA (and, since Taproot, Schnorr) over secp256k1 — a curve rarely used before Bitcoin made it famous."},
+    {q:"Taproot (P2TR) Bitcoin addresses start with which characters?", a:["bc1p","bc1q","1","3"], c:0, why:"Taproot outputs use Bech32m and start bc1p. SegWit v0 is bc1q, legacy is 1, P2SH is 3."},
+    {q:"Which BIP number introduced SegWit?", a:["BIP-141","BIP-39","BIP-340","BIP-32"], c:0, why:"BIP-141 defined SegWit. BIP-32 is HD wallets, BIP-39 is mnemonic phrases, BIP-340 is Schnorr signatures for Taproot."},
+    {q:"On Lightning, an HTLC — the contract that makes routed payments atomic — stands for what?", a:["Hashed Timelock Contract","High-Throughput Lightning Channel","Hosted Token Lock Contract","Hierarchical Transfer Ledger Contract"], c:0, why:"Hashed Timelock Contracts let a payment cross multiple channels safely: reveal the hash preimage before the timelock, or everyone gets refunded."},
+    {q:"A newly mined coinbase reward can't be spent until the block has how many confirmations?", a:["100","6","1","210"], c:0, why:"Coinbase maturity is 100 blocks (~16 hours) — a safeguard so miners don't spend rewards from blocks that get reorganised away."},
+    {q:"What is the maximum block weight in Bitcoin, in weight units?", a:["4,000,000 WU","1,000,000 WU","4,000 WU","21,000,000 WU"], c:0, why:"Since SegWit, blocks are limited to 4 million weight units — roughly 1MB of base data plus witness data counted at a discount, up to ~4MB theoretical."},
+    {q:"At block 210,000 — the first halving, November 2012 — the block reward fell from 50 BTC to what?", a:["25 BTC","12.5 BTC","6.25 BTC","1 BTC"], c:0, why:"November 28, 2012: 50 → 25 BTC. Then 12.5 (2016), 6.25 (2020), and 3.125 (April 2024)."},
+    {q:"BIP-39 — the mnemonic standard behind seed phrases — draws its words from a fixed list of how many words?", a:["2,048","1,000","256","7,776"], c:0, why:"BIP-39's English wordlist has exactly 2,048 words. A 24-word phrase encodes 256 bits of entropy plus a checksum."},
+    {q:"How many wei are there in 1 Ether?", a:["10¹⁸ (1,000,000,000,000,000,000)","10⁹","10⁶","10²¹"], c:0, why:"1 ETH = 10¹⁸ wei. 10⁹ wei is 1 gwei — the unit gas prices are usually quoted in."},
+    {q:"Researchers call the pattern in early blocks attributed to Satoshi the “Patoshi pattern.” Roughly how many BTC is it estimated he mined and never moved?", a:["About 1.1 million BTC","About 100,000 BTC","About 21,000 BTC","About 5 million BTC"], c:0, why:"Sergio Lerner's Patoshi analysis attributes ~22,000 early blocks — roughly 1.1 million BTC — to a single miner, presumed to be Satoshi. None of it has moved."},
+    {q:"For a Bitcoin block to be valid, its header hash must be…", a:["Numerically below the current difficulty target","Exactly zero","Signed by a majority of nodes","Greater than the previous block's hash"], c:0, why:"Proof of Work is a lottery against the target: hash the header until the result falls below it. The 2,016-block retarget moves that target."},
+    {q:"Who received the first ever person-to-person Bitcoin transaction — 10 BTC from Satoshi on January 12, 2009?", a:["Hal Finney","Nick Szabo","Adam Back","Wei Dai"], c:0, why:"Hal Finney — cryptographer, author of the first reusable Proof-of-Work system, and the man who tweeted “Running bitcoin” two days earlier."},
+    {q:"Around what year will the block subsidy effectively end and the last satoshi be mined?", a:["2140","2064","2100","2048"], c:0, why:"After 33 halvings the subsidy rounds to zero, around 2140 — from then on miners earn transaction fees only."},
+    {q:"What was the name of the 2017 user-activated movement that pushed SegWit activation and threatened a user soft fork (BIP-148)?", a:["UASF — “SegWit or bust,” run by users wearing UASF hats","Operation Dragon Slayer","The New York Agreement","The Hong Kong Roundtable"], c:0, why:"BIP-148's User Activated Soft Fork set an August 1, 2017 deadline that forced the SegWit lock-in — a landmark moment for user (not miner) power in Bitcoin governance."}
+  ]
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var CRYPTO_EXTRA2 = {
+bitcoin:{easy:[
+{q:"What do miners receive for successfully adding a block to Bitcoin's chain?", a:["The block reward (new BTC) plus the block's transaction fees","A salary from the Bitcoin Foundation","Interest on their coins","A share of the Bitcoin company"], c:0, why:"The coinbase reward plus fees is the incentive that secures Proof of Work."},
+{q:"Roughly every four years, Bitcoin's block reward does what?", a:["It halves — most recently to 3.125 BTC in April 2024","It doubles","It stays the same","It goes to zero"], c:0, why:"The halving schedule is how the 21 million cap is enforced over time."}
+],medium:[
+{q:"A Bitcoin 'full node' that isn't mining still contributes by…", a:["Independently verifying every block and transaction against the consensus rules","Printing new coins","Setting the BTC price","Approving loans"], c:0, why:"Nodes are the referees of Bitcoin — miners propose, nodes dispose."},
+{q:"What is the 'difficulty adjustment' protecting Bitcoin from?", a:["Blocks arriving too fast or too slow as mining power changes","Price crashes","Lost wallets","Exchange hacks"], c:0, why:"Every 2,016 blocks the target resets so blocks average ~10 minutes regardless of hashrate."}
+],hard:[
+{q:"Bitcoin's total issuance follows a geometric series: the sum of all block rewards converges to…", a:["Just under 21 million BTC (about 20,999,999.98)","Exactly 21,000,000.00 BTC","About 42 million BTC","It never converges"], c:0, why:"Integer satoshi rounding in the halving schedule shaves the total slightly below 21 million."},
+{q:"The 'extranonce' in mining refers to…", a:["Extra entropy miners vary in the coinbase transaction when the 32-bit header nonce space is exhausted","A bonus reward","A second signature","A type of wallet"], c:0, why:"Modern ASICs exhaust the 4.3-billion nonce space instantly, so pools roll the coinbase extranonce for fresh block templates."}
+]}
+};
+var CATEGORIES = {
+  bitcoin:{label:"Bitcoin", icon:"₿", full:"₿ Bitcoin"},
+  combined:{label:"Bitcoin", icon:"₿", full:"₿ Bitcoin"}
+};
+var CATEGORY_BANKS = { bitcoin:BANK };
+var EXTRA_BANKS = {
+bitcoin:{easy:[
+{q:"Roughly how long does Bitcoin take to produce one block, on average?", a:["About 10 minutes","About 10 seconds","About 1 hour","About 1 day"], c:0, why:"Bitcoin targets a 10-minute average block time, held steady by the difficulty adjustment."},
+{q:"People who run the computers that add new Bitcoin blocks are called what?", a:["Miners","Bankers","Validators-for-hire","Brokers"], c:0, why:"Miners compete to solve Proof of Work and earn the block reward plus fees."},
+{q:"What is a Bitcoin wallet address mainly used for?", a:["Receiving bitcoin — you share it with the sender","Logging into your bank","Mining blocks by itself","Proving your real-world identity"], c:0, why:"An address is like an account number for receiving BTC; the private key stays secret."},
+{q:"The event roughly every four years that cuts the miner reward in half is called what?", a:["The halving","The split","The airdrop","The burn"], c:0, why:"Halvings cut new supply on a fixed schedule until the 21 million cap is reached."},
+{q:"In what year was the Bitcoin whitepaper published?", a:["2008","2011","2015","2001"], c:0, why:"Satoshi published the whitepaper on October 31, 2008; the network launched months later."},
+{q:"Bitcoin is often nicknamed what, because of its scarcity?", a:["Digital gold","Digital silver","Internet cash register","The world computer"], c:0, why:"Its fixed 21 million supply earned Bitcoin the 'digital gold' nickname. 'Digital silver' is Litecoin's tag."},
+{q:"Once a Bitcoin payment is confirmed, reversing it is…", a:["Practically impossible — payments are final","Free within 30 days","Done by calling your bank","Automatic if you ask a miner"], c:0, why:"Confirmed Bitcoin transactions cannot be charged back — double-check addresses before sending."},
+{q:"The founding Bitcoin document Satoshi published is known as what?", a:["The whitepaper","The yellow paper","The constitution","The prospectus"], c:0, why:"'Bitcoin: A Peer-to-Peer Electronic Cash System' is the 9-page whitepaper from 2008."},
+{q:"In crypto slang, a 'whale' is someone who…", a:["Holds a very large amount of crypto","Mines with one laptop","Only buys memecoins","Works at an exchange"], c:0, why:"Whales hold enough that their buys and sells can move the market."},
+{q:"To look up a Bitcoin transaction and see its confirmations, you use what?", a:["A block explorer","A stock screener","A weather app","A password manager"], c:0, why:"Block explorers like mempool.space show blocks, transactions and addresses publicly."},
+{q:"What is the very first Bitcoin block, mined in January 2009, called?", a:["The Genesis Block","The origin wallet","Block One Million","The Satoshi Vault"], c:0, why:"Block 0 is the Genesis Block — it has no previous block and its reward can never be spent."},
+{q:"Which of these is a real Bitcoin and crypto exchange?", a:["Coinbase","Blockbuster","Napster","MySpace"], c:0, why:"Coinbase is a major regulated exchange. The others are retired entertainment brands."},
+{q:"A Bitcoin wallet mainly stores what?", a:["Your private keys — the coins themselves live on the blockchain","Physical coins in the app","Coins inside the phone's chip","A copy of every block ever mined"], c:0, why:"Wallets hold keys that prove ownership; the BTC itself is recorded on the shared ledger."}
+],medium:[
+{q:"The Lightning Network is built on Bitcoin to do what?", a:["Enable fast, cheap payments in channels settled on the main chain","Mine bitcoin on phones","Double the 21 million cap","Replace private keys with passwords"], c:0, why:"Lightning is Bitcoin's Layer 2: payments move off-chain and settle to Bitcoin when channels close."},
+{q:"Running a full Bitcoin node means your computer does what?", a:["Stores and independently validates the whole blockchain and its rules","Mines blocks automatically for profit","Approves other people's loans","Hosts the Bitcoin website"], c:0, why:"Nodes enforce the rules themselves — that's what keeps Bitcoin decentralised. Mining is separate and optional."},
+{q:"What does BIP stand for?", a:["Bitcoin Improvement Proposal","Bitcoin Internet Payment","Blockchain Identity Protocol","Binary Investment Plan"], c:0, why:"BIPs are the numbered design documents for changing or standardising Bitcoin, like BIP-39 for seed phrases."},
+{q:"Mining 'difficulty' in Bitcoin refers to what?", a:["How hard it currently is to find a valid block hash","How many coins are left","The price in dollars","How many miners are online by name"], c:0, why:"Difficulty rises and falls every 2,016 blocks to keep blocks near 10 minutes apart."},
+{q:"A standard BIP-39 seed phrase is usually how long?", a:["12 or 24 words","3 words","100 words","One long password"], c:0, why:"Wallets generate 12- or 24-word phrases encoding your master key plus a checksum."},
+{q:"Replace-By-Fee (RBF) lets a sender do what?", a:["Rebroadcast an unconfirmed transaction with a higher fee to speed it up","Cancel a confirmed payment","Mine a block alone","Recover a lost seed phrase"], c:0, why:"RBF (BIP-125) lets you bump the fee on a stuck unconfirmed transaction by replacing it."},
+{q:"Which coin split away from Bitcoin in August 2017 after the block-size debate?", a:["Bitcoin Cash (BCH)","Litecoin","Dogecoin","Ethereum Classic"], c:0, why:"Bitcoin Cash hard-forked in 2017 to raise block size; BTC kept SegWit and the small-block path."},
+{q:"In what year did the Taproot upgrade activate on Bitcoin?", a:["2021","2017","2015","2024"], c:0, why:"Taproot activated in November 2021 at block 709,632, adding Schnorr signatures."},
+{q:"A mining pool exists mainly so miners can…", a:["Combine hashrate and share rewards for steadier payouts","Vote on the price of bitcoin","Store everyone's seed phrases","Run the Lightning Network for free"], c:0, why:"Solo mining is a lottery; pools smooth income by splitting rewards across contributors."},
+{q:"A network's 'hashrate' measures what?", a:["The total computing power securing it","The number of wallets","The average fee in dollars","How many coins trade per day"], c:0, why:"Hashrate is the total hashes per second miners produce — Bitcoin's is measured in exahashes."},
+{q:"Bitcoin 'Ordinals', launched in 2023, let users do what?", a:["Inscribe data and artifacts onto individual satoshis","Earn interest from the protocol","Vote on BIPs with coins","Send bitcoin by email only"], c:0, why:"Ordinals number every satoshi and allow inscriptions — Bitcoin-native NFT-like artifacts."},
+{q:"A 'light' or SPV wallet differs from a full node because it…", a:["Verifies payments using block headers without storing the whole chain","Never connects to the internet","Mines at half speed","Holds coins for the exchange"], c:0, why:"Simplified Payment Verification (described in the whitepaper) trusts headers plus Merkle proofs instead of full validation."},
+{q:"What is a Bitcoin 'block explorer' website an example of?", a:["A public window into blocks, transactions and addresses","A mining pool","A type of wallet","An exchange order book"], c:0, why:"Explorers read the public ledger and present it in searchable form — no keys or accounts needed."}
+],hard:[
+{q:"BIP-340, part of the Taproot package, standardised what?", a:["Schnorr signatures for Bitcoin","Seed phrase wordlists","Lightning channel backups","Mining pool payouts"], c:0, why:"BIP-340 defined Schnorr signatures over secp256k1; BIPs 341 and 342 defined Taproot itself."},
+{q:"BIP-32 introduced which wallet technology?", a:["Hierarchical Deterministic (HD) wallets","Multisig vaults","Lightning channels","CoinJoin mixing"], c:0, why:"BIP-32 (2012) lets one seed derive a tree of keys and addresses — the basis of modern wallets."},
+{q:"The difficulty target in a Bitcoin block header is stored in a compact field called what?", a:["nBits (the 'bits' field)","nTime","nNonce","nVersion"], c:0, why:"The header stores the target in compact 'bits' form; miners vary the nonce (and extraNonce) against it."},
+{q:"MAST, enabled by Taproot, stands for what?", a:["Merklized Alternative Script Trees","Multi-Address Signing Technique","Mining And Settlement Tunnel","Merkle Address Standard Token"], c:0, why:"MAST lets complex spending conditions hide in a Merkle tree — only the condition actually used is revealed."},
+{q:"At what block height did Taproot activate?", a:["709,632","687,456","840,000","150,000"], c:0, why:"Taproot locked in via Speedy Trial and activated at block 709,632 on November 14, 2021."},
+{q:"The OP_RETURN opcode in Bitcoin Script is used to…", a:["Attach a small amount of provably unspendable data to a transaction","Return coins to a sender automatically","Refund fees","Sign a transaction twice"], c:0, why:"OP_RETURN outputs embed up to 80 bytes of data by standardness rules — used by protocols like Omni and Runes metadata."},
+{q:"The famous 2010 'value overflow' bug (CVE-2010-5139) did what before being patched and rolled back?", a:["Created about 184 billion BTC out of thin air in one transaction","Deleted the Genesis Block","Stole Satoshi's coins","Stopped all mining for a year"], c:0, why:"A value-overflow in block 74,638 minted ~184 billion BTC; the chain was forked within hours to erase it."},
+{q:"A CoinJoin transaction is designed to do what?", a:["Combine many users' payments into one transaction to improve privacy","Join two blockchains together","Merge mining pools","Convert BTC to cash instantly"], c:0, why:"CoinJoin mixes inputs and outputs of many participants so outside observers can't easily link who paid whom."},
+{q:"Under SegWit's weight rules, one byte of witness (signature) data counts as how many weight units?", a:["1 weight unit","4 weight units","16 weight units","0 — witness data is free"], c:0, why:"Base data counts 4 WU per byte and witness data 1 WU per byte — the discount that made SegWit a capacity increase."},
+{q:"Stratum V2 is an upgrade to what?", a:["The protocol miners use to talk to mining pools","The Lightning gossip protocol","Bitcoin's peer discovery","Wallet address encoding"], c:0, why:"Stratum V2 encrypts miner-pool traffic and can let individual miners choose their own block templates."}
+]}
+};
+/* Scale-up merge: fold the expansion banks into the per-chain banks so every
+   category (and the combined Everything pool) deals from the full bench. */
+Object.keys(EXTRA_BANKS).forEach(function(k){
+  var dst = CATEGORY_BANKS[k]; if(!dst) return;
+  ["easy","medium","hard"].forEach(function(tier){ dst[tier] = (dst[tier]||[]).concat(EXTRA_BANKS[k][tier]||[]); });
+});
+/* Across-the-board crypto top-up: fold the extra bench into every chain bank. */
+Object.keys(CRYPTO_EXTRA2).forEach(function(k){
+  var dst2 = CATEGORY_BANKS[k]; if(!dst2) return;
+  ["easy","medium","hard"].forEach(function(tier){ dst2[tier] = (dst2[tier]||[]).concat(CRYPTO_EXTRA2[k][tier]||[]); });
+});
+var selectedCategory = "combined";
+try{ var savedCat = localStorage.getItem("satter-category"); if(savedCat && CATEGORIES[savedCat]) selectedCategory = savedCat; }catch(e){}
+function banksFor(cat){
+  if(cat==="combined") return [BANK];
+  return [CATEGORY_BANKS[cat] || BANK];
+}
+function applyCategory(cat, silent){
+  if(!CATEGORIES[cat]) cat="combined";
+  selectedCategory = cat;
+  document.querySelectorAll(".cat-btn").forEach(function(b){
+    var on = b.getAttribute("data-cat")===cat;
+    b.classList.toggle("selected", on);
+    b.setAttribute("aria-checked", on?"true":"false");
+  });
+  var lbl=document.getElementById("cat-current-label"); if(lbl) lbl.textContent = CATEGORIES[cat].full;
+  var startBtn=document.getElementById("btn-start"); if(startBtn) startBtn.innerHTML = "▶ &nbsp;Start stacking — "+escapeHtml(CATEGORIES[cat].label)+" • Question 1 for 100 sats";
+  try{ localStorage.setItem("satter-category", cat); }catch(e){}
+  if(!silent) sfxSelect();
+}
+
+var state = {};
+var timerId = null;
+
+function shuffle(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+/* No-repeat memory: remember every question dealt on this device, per category
+   and difficulty tier. Fresh (never-dealt) questions are always dealt first;
+   only once a tier's whole bench has been seen do the oldest-seen questions
+   rotate back in. Stored in this browser, like the winners board. */
+var SEEN_KEY = "satoshi-showdown-seen-v1";
+function loadSeen(){
+  try{ var raw=localStorage.getItem(SEEN_KEY); var o=raw?JSON.parse(raw):{}; return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; }
+}
+function saveSeen(o){
+  try{ localStorage.setItem(SEEN_KEY, JSON.stringify(o)); }catch(e){}
+}
+function pickQuestions(cat){
+  cat = cat || selectedCategory || "combined";
+  var srcBanks = banksFor(cat);
+  var seen = loadSeen();
+  function pool(tier){
+    var all=[];
+    srcBanks.forEach(function(bk, bi){
+      (bk[tier]||[]).forEach(function(q){
+        var catKey = cat==="combined" ? Object.keys(CATEGORY_BANKS)[bi] : cat;
+        all.push(Object.assign({}, q, {tier:tier, cat:catKey}));
+      });
+    });
+    var seenList = seen[cat+":"+tier] || [];
+    var seenPos = {};
+    seenList.forEach(function(text, i){ if(seenPos[text]===undefined) seenPos[text]=i; });
+    var fresh=[], stale=[];
+    shuffle(all).forEach(function(q){
+      if(seenPos[q.q]===undefined) fresh.push(q); else stale.push(q);
+    });
+    stale.sort(function(a,b){ return seenPos[a.q]-seenPos[b.q]; }); /* oldest-seen rotates back first */
+    return fresh.concat(stale);
+  }
+  var qs = [];
+  pool('easy').slice(0,5).forEach(function(q){ qs.push(q); });
+  pool('medium').slice(0,5).forEach(function(q){ qs.push(q); });
+  pool('hard').slice(0,5).forEach(function(q){ qs.push(q); });
+  /* Record this game's questions so future games deal fresh ones first. */
+  qs.forEach(function(q){
+    var key = cat+":"+q.tier;
+    if(!seen[key]) seen[key]=[];
+    var at = seen[key].indexOf(q.q);
+    if(at>-1) seen[key].splice(at,1);
+    seen[key].push(q.q);
+    if(seen[key].length>600) seen[key]=seen[key].slice(seen[key].length-600);
+  });
+  saveSeen(seen);
+  // shuffle answer order per question
+  return qs.map(function(q){
+    var idx = shuffle([0,1,2,3]);
+    var newA = idx.map(function(i){ return q.a[i]; });
+    var newC = idx.indexOf(q.c);
+    return {q:q.q, a:newA, c:newC, why:q.why, tier:q.tier, cat:q.cat};
+  });
+}
+function guaranteedFor(levelCompleted){
+  // levelCompleted = number answered correctly
+  if(levelCompleted >= 10) return 32000;
+  if(levelCompleted >= 5) return 1000;
+  return 0;
+}
+function stackedFor(levelCompleted){
+  if(levelCompleted<=0) return 0;
+  return LADDER[levelCompleted-1].sats;
+}
+
+function renderLadder(elId, currentIdx){
+  var el = document.getElementById(elId); if(!el) return;
+  var html = "";
+  for(var i=LADDER.length-1;i>=0;i--){
+    var rung = LADDER[i];
+    var cls = "";
+    if(rung.top) cls="top";
+    if(rung.safe) cls=(cls?cls+" ":"")+"safe";
+    if(typeof currentIdx==="number"){
+      if(i===currentIdx) cls="current";
+      else if(i<currentIdx) cls=(rung.safe?"safe ":"")+"done";
+    }
+    var marker = rung.safe ? " ◆" : (rung.top ? " ★" : "");
+    html += '<li class="'+cls+'"><span><span class="num">'+(i+1)+'</span>'+marker+'</span><span>'+rung.label+' <span class="btc">('+(rung.sats/100000000)+' BTC)</span></span></li>';
+  }
+  el.innerHTML = html;
+}
+
+function showScreen(id){
+  ["screen-start","screen-ff","screen-wheel","screen-game","screen-end"].forEach(function(s){ document.getElementById(s).classList.toggle("active", s===id); });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function contestantName(){
+  var el=document.getElementById("input-contestant");
+  var v=el ? el.value.trim() : "";
+  return v;
+}
+function displayName(){
+  var v=(state && state.contestant) ? state.contestant : contestantName();
+  if(!v) return "";
+  return v.charAt(0)==="@" ? v : "@"+v.replace(/\s+/g,"_");
+}
+
+function startGame(){
+  state = {
+    questions: pickQuestions(selectedCategory),
+    category: selectedCategory,
+    idx: 0,
+    selected: null,
+    locked: false,
+    phase: "reading",
+    lifelines: {fifty:true, audience:true, phone:true},
+    removed: [],
+    finished:false,
+    contestant: contestantName(),
+    bonusMode:false,
+    bonusResolved:false,
+    recorded:false
+  };
+  ac(); sfxIntro();
+  showScreen("screen-game");
+  renderLadder("game-ladder", 0);
+  loadQuestion();
+}
+
+function loadQuestion(){
+  state.selected = null; state.locked = false; state.removed = []; state.phase = "reading";
+  document.getElementById("audience-panel").classList.remove("show");
+  document.getElementById("phone-panel").classList.remove("show");
+  document.getElementById("walk-panel").classList.remove("show");
+  var q = state.questions[state.idx];
+  var rung = LADDER[state.idx];
+  if(state.bonusMode){
+    document.getElementById("hud-q").textContent = "★";
+    document.getElementById("hud-playing").textContent = "200,000 sats";
+    document.getElementById("hud-guaranteed").textContent = "0 sats — all or nothing";
+    document.getElementById("q-label").textContent = "🎲 DOUBLE OR NOTHING BONUS  •  200,000 sats  •  No lifelines — one question, everything on the line";
+    document.getElementById("question-text").textContent = q.q;
+    document.getElementById("stacked-amount").textContent = "100,000 sats at risk";
+    document.getElementById("stacked-btc").textContent = "Win: 200,000 sats (0.002 BTC) • Lose: 0";
+    document.getElementById("status").innerHTML = "📖 <strong>Reading time — 15 seconds.</strong> Read the bonus question and all four answers. Answering opens when the reading clock runs out.";
+    document.getElementById("btn-lock").disabled = true;
+    document.getElementById("btn-walk").disabled = true;
+    updateLifelines();
+    renderLadder("game-ladder", 14);
+    var ansElB = document.getElementById("answers");
+    var lettersB = ["A","B","C","D"];
+    ansElB.innerHTML = "";
+    q.a.forEach(function(text,i){
+      var b = document.createElement("button");
+      b.className = "answer"; b.id = "ans-"+i;
+      b.innerHTML = '<span class="letter">'+lettersB[i]+'</span><span>'+text+'</span>';
+      b.addEventListener("click", function(){ selectAnswer(i); });
+      ansElB.appendChild(b);
+    });
+    sfxQuestion(); startBed(14);
+    startTimer();
+    return;
+  }
+  document.getElementById("hud-q").textContent = state.idx+1;
+  document.getElementById("hud-playing").textContent = rung.label;
+  document.getElementById("hud-guaranteed").textContent = fmtSats(guaranteedFor(state.idx));
+  var qCatLabel = (q.cat && CATEGORIES[q.cat]) ? CATEGORIES[q.cat].full : CATEGORIES[state.category||"combined"].full;
+  document.getElementById("hud-cat").textContent = CATEGORIES[state.category||"combined"].full + (state.category==="combined" ? " • This Q: "+qCatLabel : "");
+  document.getElementById("q-label").textContent = "Question "+(state.idx+1)+"  •  "+rung.label+"  •  "+qCatLabel+"  •  "+(state.idx<5?"Level 1 — Basics":state.idx<10?"Level 2 — Getting harder":"Level 3 — Whale level 🐋")+(rung.safe?"  •  ◆ Safe haven":"")+(rung.top?"  •  ★ Top prize":"");
+  document.getElementById("question-text").textContent = q.q;
+  document.getElementById("stacked-amount").textContent = fmtSats(stackedFor(state.idx));
+  document.getElementById("stacked-btc").textContent = satsToBtc(stackedFor(state.idx));
+  document.getElementById("status").innerHTML = "📖 <strong>Reading time — 15 seconds.</strong> Read the question and all four answers. Playing for <strong>"+rung.label+"</strong> — answering opens when the reading clock runs out.";
+  document.getElementById("btn-lock").disabled = true;
+  document.getElementById("btn-walk").disabled = true;
+  updateLifelines();
+  renderLadder("game-ladder", state.idx);
+  var ansEl = document.getElementById("answers");
+  var letters = ["A","B","C","D"];
+  ansEl.innerHTML = "";
+  q.a.forEach(function(text,i){
+    var b = document.createElement("button");
+    b.className = "answer"; b.id = "ans-"+i;
+    b.innerHTML = '<span class="letter">'+letters[i]+'</span><span>'+text+'</span>';
+    b.addEventListener("click", function(){ selectAnswer(i); });
+    ansEl.appendChild(b);
+  });
+  sfxQuestion(); startBed(state.idx);
+  startTimer();
+}
+
+function updateLifelines(){
+  if(state.bonusMode || state.phase==="reading"){
+    document.getElementById("life-5050").disabled = true;
+    document.getElementById("life-audience").disabled = true;
+    document.getElementById("life-phone").disabled = true;
+    return;
+  }
+  document.getElementById("life-5050").disabled = !state.lifelines.fifty;
+  document.getElementById("life-audience").disabled = !state.lifelines.audience;
+  document.getElementById("life-phone").disabled = !state.lifelines.phone;
+}
+function selectAnswer(i){
+  if(state.locked || state.phase==="reading" || state.removed.indexOf(i)>-1) return;
+  sfxSelect();
+  state.selected = i;
+  [0,1,2,3].forEach(function(n){ var el=document.getElementById("ans-"+n); if(el) el.classList.toggle("selected", n===i); });
+  document.getElementById("btn-lock").disabled = false;
+  document.getElementById("status").innerHTML = "You picked <strong>"+["A","B","C","D"][i]+"</strong>. Lock it in — or change your mind.";
+}
+
+/* Two-phase 75-second clock: 15s reading (no answering / locking in), then 60s to answer.
+   Only the answer phase can time out — timing out there uses the existing timeout behaviour. */
+var READ_SECONDS = 15;
+var ANSWER_SECONDS = 60;
+var QUESTION_SECONDS = READ_SECONDS + ANSWER_SECONDS; /* 75 total */
+function fmtClock(s){ return Math.floor(s/60)+":"+(s%60<10?"0":"")+(s%60); }
+function setAnswersEnabled(enabled){
+  var wrap = document.getElementById("answers");
+  if(wrap) wrap.classList.toggle("reading-locked", !enabled);
+  [0,1,2,3].forEach(function(n){
+    var el=document.getElementById("ans-"+n); if(!el) return;
+    if(state.removed && state.removed.indexOf(n)>-1){ el.disabled = true; return; }
+    if(state.locked){ el.disabled = true; return; }
+    el.disabled = !enabled;
+  });
+}
+function renderPhaseUI(){
+  var ring = document.getElementById("timer-ring"), num = document.getElementById("timer-num");
+  var label = document.getElementById("timer-phase-label"), sub = document.getElementById("timer-phase-sub");
+  var banner = document.getElementById("phase-banner"), bPhase = document.getElementById("phase-banner-phase"), bDetail = document.getElementById("phase-banner-detail");
+  if(!ring || !num) return;
+  var secs = state.phaseSecs || 0;
+  var isReading = state.phase==="reading";
+  var total = isReading ? READ_SECONDS : ANSWER_SECONDS;
+  var isLow = !isReading && secs<=10 && secs>0;
+  num.textContent = String(secs);
+  ring.style.setProperty("--p", total>0 ? (secs/total*100) : 0);
+  ring.classList.toggle("reading", isReading);
+  ring.classList.toggle("low", isLow);
+  ring.classList.toggle("urgent", isLow);
+  if(label){
+    label.textContent = isReading ? "📖 Reading" : (isLow ? "⚠️ Answer — hurry" : "💬 Answer");
+    label.className = "timer-phase-label " + (isReading ? "reading" : (isLow ? "low" : "answering"));
+  }
+  if(sub) sub.textContent = isReading ? (secs + " sec to read — no answering yet") : (secs + " sec to answer — think out loud");
+  if(banner && bPhase && bDetail){
+    banner.className = "phase-banner " + (state.locked ? "locked" : (isLow ? "low" : (isReading ? "reading" : "answering")));
+    if(state.locked){
+      bPhase.textContent = "🔒 Locked in";
+      bDetail.textContent = "Final answer locked — let's see if it's right.";
+    } else if(isReading){
+      bPhase.textContent = "📖 Reading time — " + secs + " second" + (secs===1?"":"s");
+      bDetail.textContent = "Read the question and all four answers. No answering, no lifelines, no locking in yet.";
+    } else {
+      bPhase.textContent = "💬 Answer time — " + secs + " second" + (secs===1?"":"s");
+      bDetail.textContent = "Think out loud, pick an answer, and lock it in before the clock runs out. Lifelines are open.";
+    }
+  }
+}
+function enterAnswerPhase(){
+  state.phase = "answering";
+  state.phaseSecs = ANSWER_SECONDS;
+  setAnswersEnabled(true);
+  updateLifelines();
+  if(!state.bonusMode) document.getElementById("btn-walk").disabled = false;
+  document.getElementById("btn-lock").disabled = state.selected===null;
+  try{ tone(880,0,0.12,"square",0.06); tone(1174,0.1,0.14,"square",0.05); }catch(e){}
+  if(state.bonusMode){
+    document.getElementById("status").innerHTML = "💬 <strong>Answer time — 60 seconds.</strong> Bonus question: pick an answer, then lock it in for <strong>200,000 sats</strong> — or nothing.";
+  } else {
+    var rung = LADDER[state.idx];
+    document.getElementById("status").innerHTML = "💬 <strong>Answer time — 60 seconds.</strong> Think out loud, pick an answer, then lock it in. Playing for <strong>"+(rung?rung.label:"")+"</strong>.";
+  }
+  renderPhaseUI();
+}
+function startTimer(){
+  stopTimer();
+  state.phase = "reading";
+  state.phaseSecs = READ_SECONDS;
+  setAnswersEnabled(false);
+  updateLifelines();
+  document.getElementById("btn-lock").disabled = true;
+  document.getElementById("btn-walk").disabled = true;
+  renderPhaseUI();
+  timerId = setInterval(function(){
+    if(state.locked){ stopTimer(); return; }
+    state.phaseSecs--;
+    if(state.phase==="reading"){
+      if(state.phaseSecs<=0){ enterAnswerPhase(); return; }
+      renderPhaseUI();
+      return;
+    }
+    /* Answer phase */
+    if(state.phaseSecs<=10 && state.phaseSecs>0) sfxTick();
+    if(state.phaseSecs<=0){ stopTimer(); renderPhaseUI(); onTimeout(); return; }
+    renderPhaseUI();
+  }, 1000);
+}
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+
+function onTimeout(){
+  if(state.locked) return;
+  sfxWrong();
+  state.locked = true; renderPhaseUI();
+  var q = state.questions[state.idx];
+  revealCorrect();
+  document.getElementById("status").innerHTML = "⏱️ <strong>Time's up!</strong> The correct answer was "+["A","B","C","D"][q.c]+".";
+  if(state.bonusMode){ setTimeout(function(){ endGame(false, "bonus-timeout"); }, 1400); return; }
+  setTimeout(function(){ endGame(false, "timeout"); }, 1400);
+}
+function revealCorrect(){
+  var q = state.questions[state.idx];
+  [0,1,2,3].forEach(function(n){
+    var el=document.getElementById("ans-"+n); if(!el) return;
+    el.disabled = true;
+    if(n===q.c) el.classList.add("correct");
+    else if(n===state.selected) el.classList.add("wrong");
+    el.classList.remove("selected");
+  });
+}
+
+function lockIn(){
+  if(state.selected===null || state.locked || state.phase==="reading") return;
+  state.locked = true; stopTimer(); stopBed(); sfxLockIn(); renderPhaseUI();
+  document.getElementById("btn-lock").disabled = true;
+  document.getElementById("btn-walk").disabled = true;
+  document.getElementById("status").innerHTML = "Is that your final answer? … <strong>Locked in. Let's see if you're right.</strong>";
+  var sel = state.selected;
+  setTimeout(function(){
+    var q = state.questions[state.idx];
+    var isCorrect = sel===q.c;
+    revealCorrect();
+    if(state.bonusMode){
+      if(isCorrect){
+        sfxCorrect(true);
+        document.getElementById("status").innerHTML = "🎉 <strong>CORRECT!</strong> You doubled it — <strong>200,000 sats!</strong>";
+        setTimeout(function(){ endGame(true, "bonus-win"); }, 1600);
+      } else {
+        sfxWrong();
+        document.getElementById("status").innerHTML = "❌ <strong>Wrong.</strong> "+q.why;
+        setTimeout(function(){ endGame(false, "bonus-wrong"); }, 2100);
+      }
+      return;
+    }
+    if(isCorrect){
+      sfxCorrect(LADDER[state.idx].safe || state.idx>=10 || state.idx===14);
+      var won = LADDER[state.idx].sats;
+      if(state.idx===14){
+        document.getElementById("status").innerHTML = "🎉 <strong>CORRECT!</strong> That's the top prize!";
+        setTimeout(function(){ endGame(true, "win"); }, 1500);
+      } else {
+        document.getElementById("status").innerHTML = "✅ <strong>Correct!</strong> You've stacked <strong>"+fmtSats(won)+"</strong>. "+q.why;
+        setTimeout(function(){
+          state.idx++; document.getElementById("btn-walk").disabled=false; loadQuestion();
+        }, 2100);
+      }
+    } else {
+      sfxWrong();
+      document.getElementById("status").innerHTML = "❌ <strong>Wrong.</strong> "+q.why;
+      setTimeout(function(){ document.getElementById("btn-walk").disabled=false; endGame(false, "wrong"); }, 2100);
+    }
+  }, 1900);
+}
+
+function endGame(wonAll, reason){
+  stopTimer(); stopBed(); state.finished = true;
+  if(reason==="win" || reason==="bonus-win") sfxWin(); else if(reason==="walk") sfxWalk();
+  var payout, title, emoji, kicker, message;
+  var q = state.questions[state.idx];
+  var dn = displayName();
+  var isBonusEnd = (reason==="bonus-win" || reason==="bonus-wrong" || reason==="bonus-timeout");
+  if(reason==="win"){
+    payout = 100000; emoji="👑"; kicker="★ Satoshi Standoff Champion ★"; title= dn ? "Congratulations, "+dn+"!" : "YOU'RE THE SATOSHI STANDOFF CHAMPION!";
+    message="Perfect game — 15 out of 15. You out-stacked the whole ladder and hit the top prize. Satoshi would be proud. Now — one last decision: take the 100,000 sats, or risk it all on the double-or-nothing bonus below.";
+  } else if(reason==="bonus-win"){
+    payout = 200000; emoji="🎲"; kicker="★ Double or Nothing — WON ★"; title= dn ? "Congratulations, "+dn+" — you doubled it!" : "YOU DOUBLED IT — 200,000 SATS!";
+    message="Ice in the veins. One bonus question, everything on the line — and you nailed it. The 100,000-sat prize is doubled to 200,000 sats.";
+  } else if(reason==="bonus-wrong" || reason==="bonus-timeout"){
+    payout = 0; emoji="🎲"; kicker="Double or Nothing — lost"; title= dn ? "So close, "+dn+" — the bonus got away." : "The bonus got away.";
+    message = reason==="bonus-timeout"
+      ? "Time ran out on the double-or-nothing bonus. The gamble costs the whole prize — you leave with nothing. Brave run."
+      : "Wrong on the double-or-nothing bonus. The gamble costs the whole prize — you leave with nothing. Brave run.";
+  } else if(reason==="walk"){
+    payout = stackedFor(state.idx); emoji="🚶"; kicker="You walked away"; title="Smart stack. You kept your sats.";
+    message="You walked away on Question "+(state.idx+1)+" and kept everything you'd stacked. No shame in securing the bag.";
+  } else if(reason==="timeout"){
+    payout = guaranteedFor(state.idx); emoji="⏱️"; kicker="Time ran out"; title="Out of time!";
+    message = payout===0
+      ? "The clock beat you on Question "+(state.idx+1)+". You hadn't passed a safe haven yet (first haven is Question 5), so you leave with nothing."
+      : "The clock beat you on Question "+(state.idx+1)+". You drop back to your last safe haven: "+fmtSats(payout)+".";
+  } else {
+    payout = guaranteedFor(state.idx); emoji="💥"; kicker="Wrong answer"; title="Oh no — that's wrong.";
+    message = payout===0
+      ? "You were playing Question "+(state.idx+1)+" for "+LADDER[state.idx].label+", but you hadn't passed a safe haven yet (first haven is Question 5) — so you leave with nothing."
+      : "You were playing Question "+(state.idx+1)+" for "+LADDER[state.idx].label+". You drop back to your last safe haven: "+fmtSats(payout)+".";
+  }
+  document.getElementById("end-emoji").textContent = emoji;
+  document.getElementById("end-kicker").textContent = kicker;
+  document.getElementById("end-name-line").textContent = dn ? (payout>0 ? "Congratulations, "+dn+"!" : "Playing: "+dn) : "";
+  document.getElementById("end-title").innerHTML = title;
+  document.getElementById("end-message").textContent = message;
+  document.getElementById("end-sats").textContent = fmtSats(payout);
+  document.getElementById("end-btc").textContent = "= " + satsToBtc(payout) + (payout===100000 ? " — the full top prize" : payout===200000 ? " — doubled! The bonus prize" : "");
+  document.getElementById("bonus-offer").classList.toggle("show", reason==="win");
+  document.getElementById("btn-again").style.display = reason==="win" ? "none" : "";
+  var detail = "";
+  if(reason==="win") detail = "15 / 15 correct • Top prize reached • Bonus decision pending below";
+  else if(reason==="bonus-win") detail = "15 / 15 correct + bonus question correct • Doubled to 200,000 sats";
+  else if(isBonusEnd) detail = "15 / 15 correct, then lost the double-or-nothing bonus • Pays out 0 sats";
+  else if(reason==="walk") detail = state.idx + " question"+(state.idx===1?"":"s")+" correct before walking away";
+  else if(payout===0) detail = state.idx + " question"+(state.idx===1?"":"s")+" correct • No safe haven reached yet — pays out 0 sats";
+  else detail = state.idx + " question"+(state.idx===1?"":"s")+" correct • Dropped to last safe haven — pays out "+fmtSats(payout);
+  document.getElementById("end-detail").textContent = detail;
+  /* Winners board: record any final payout over 0 — except the plain win, which is
+     only final once the contestant takes the 100k or settles the bonus. */
+  if(payout>0 && reason!=="win") recordWinner(payout, reason);
+  if(reason==="bonus-win") recordWinner(payout, reason);
+  renderLeaderboard();
+  var reveal = "";
+  if(reason==="bonus-wrong" || reason==="bonus-timeout"){
+    reveal = '<div style="background:#0a0f2a;border:1px solid var(--line);border-radius:12px;padding:13px 14px"><div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:5px">The bonus question</div><div style="font-weight:700;line-height:1.4">'+q.q+'</div><div style="color:var(--muted);margin-top:6px;line-height:1.5">Correct answer: <strong style="color:#fff">'+["A","B","C","D"][q.c]+" — "+q.a[q.c]+'</strong><br>'+q.why+'</div></div>';
+  } else if(reason==="wrong" || reason==="timeout"){
+    reveal = '<div style="background:#0a0f2a;border:1px solid var(--line);border-radius:12px;padding:13px 14px"><div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:5px">The question that got you</div><div style="font-weight:700;line-height:1.4">'+q.q+'</div><div style="color:var(--muted);margin-top:6px;line-height:1.5">Correct answer: <strong style="color:#fff">'+["A","B","C","D"][q.c]+" — "+q.a[q.c]+'</strong><br>'+q.why+'</div></div>';
+  } else if(reason==="walk"){
+    reveal = '<div style="background:#0a0f2a;border:1px solid var(--line);border-radius:12px;padding:13px 14px"><div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:5px">The one you walked away from</div><div style="font-weight:700;line-height:1.4">'+q.q+'</div><div style="color:var(--muted);margin-top:6px;line-height:1.5">For the record, it was <strong style="color:#fff">'+["A","B","C","D"][q.c]+" — "+q.a[q.c]+'</strong>. '+q.why+'</div></div>';
+  }
+  document.getElementById("end-reveal").innerHTML = reveal;
+  showScreen("screen-end");
+  if(reason==="win" || reason==="bonus-win") launchConfetti();
+}
+
+/* ---------- Winners leaderboard (saved in this browser) ---------- */
+var BOARD_KEY = "satter-winners-board-v1";
+function loadBoard(){
+  try{ var raw=localStorage.getItem(BOARD_KEY); var arr=raw?JSON.parse(raw):[]; return Array.isArray(arr)?arr:[]; }catch(e){ return []; }
+}
+function saveBoard(arr){
+  try{ localStorage.setItem(BOARD_KEY, JSON.stringify(arr.slice(0,30))); }catch(e){}
+}
+function recordWinner(payout, reason){
+  if(state.recorded || payout<=0) return;
+  state.recorded = true;
+  var arr = loadBoard();
+  arr.unshift({
+    name: displayName() || "Anonymous player",
+    sats: payout,
+    when: new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}),
+    how: reason==="bonus-win" ? "Doubled — 200k bonus win" : reason==="walk" ? "Walked away" : reason==="win" ? "Top prize" : "Safe-haven payout"
+  });
+  saveBoard(arr);
+}
+function renderLeaderboard(){
+  [["leaderboard-list","leaderboard-empty"],["leaderboard-end","leaderboard-end-empty"]].forEach(function(pair){
+    var el=document.getElementById(pair[0]); if(!el) return;
+    var empty=document.getElementById(pair[1]);
+    var arr=loadBoard();
+    if(!arr.length){ el.innerHTML=""; if(empty) empty.style.display=""; return; }
+    if(empty) empty.style.display="none";
+    el.innerHTML = arr.map(function(w){
+      return '<li><span class="who">'+escapeHtml(w.name)+'<span class="when">'+escapeHtml(w.when||"")+(w.how?" • "+escapeHtml(w.how):"")+'</span></span><span class="amt">'+fmtSats(w.sats)+'</span></li>';
+    }).join("");
+  });
+}
+function escapeHtml(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ---------- Double-or-nothing bonus ---------- */
+var BONUS_BANK = [
+  {q:"What is the total number of satoshis that will ever exist?", a:["2,100,000,000,000,000 (2.1 quadrillion)","21,000,000","100,000,000","210,000,000,000"], c:0, why:"21 million BTC × 100,000,000 sats each = 2.1 quadrillion satoshis — the hardest cap in money."},
+  {q:"Which Bitcoin upgrade, activated in November 2021, brought Schnorr signatures and MAST to the network?", a:["Taproot","SegWit","The Lightning upgrade","RBF (Replace-By-Fee)"], c:0, why:"Taproot activated at block 709,632 in November 2021 — BIPs 340, 341 and 342."},
+  {q:"In a BIP-39 recovery phrase, the final word partly encodes what?", a:["A checksum of the entropy","Your wallet's birthday","The first receiving address","The derivation path"], c:0, why:"The last word(s) carry checksum bits from a SHA-256 hash of the entropy — that's how wallets detect a mistyped phrase."}
+];
+function startBonus(){
+  var used = state.questions.map(function(q){ return q.q; });
+  /* Bonus comes from the chosen category's hard bank (all hard banks when on Everything) */
+  var catPool = [];
+  banksFor(state.category || selectedCategory).forEach(function(bk){ (bk.hard||[]).forEach(function(q){ catPool.push(q); }); });
+  var pool = catPool.filter(function(q){ return used.indexOf(q.q)===-1; });
+  if(state.category==="bitcoin" || state.category==="combined" || !state.category){
+    BONUS_BANK.forEach(function(q){ if(used.indexOf(q.q)===-1) pool.push(q); });
+  }
+  if(!pool.length) pool = BONUS_BANK.slice();
+  var pick = pool[Math.floor(Math.random()*pool.length)];
+  var idxs = shuffle([0,1,2,3]);
+  var newA = idxs.map(function(i){ return pick.a[i]; });
+  var bonusQ = {q:pick.q, a:newA, c:idxs.indexOf(pick.c), why:pick.why, tier:"hard"};
+  state.bonusMode = true;
+  state.finished = false;
+  state.questions = state.questions.concat([bonusQ]);
+  state.idx = 15;
+  state.questions[15] = bonusQ;
+  /* loadQuestion reads questions[idx] with the bonus branch keyed on bonusMode;
+     keep idx in range for ladder rendering by pointing at the bonus entry. */
+  state.idx = state.questions.length-1;
+  document.getElementById("bonus-offer").classList.remove("show");
+  ac(); sfxDrumroll();
+  showScreen("screen-game");
+  loadQuestion();
+}
+function takeTheHundred(){
+  state.bonusResolved = true;
+  recordWinner(100000, "win");
+  renderLeaderboard();
+  document.getElementById("bonus-offer").classList.remove("show");
+  document.getElementById("btn-again").style.display = "";
+  document.getElementById("end-detail").textContent = "15 / 15 correct • Took the top prize — 100,000 sats banked";
+  document.getElementById("end-message").textContent = "Smart money. The 100,000 sats are banked — no gamble, no regrets. Satoshi would approve of securing the bag.";
+  sfxCoin();
+}
+
+/* ---------- Fastest Finger First ---------- */
+var FF_BANK = [
+  {q:"Put these Bitcoin milestones in order — earliest first", items:["Bitcoin whitepaper published (2008)","Genesis Block mined (2009)","First halving (2012)","Taproot activates (2021)"]},
+  {q:"Put these amounts in order — smallest first", items:["1 sat","100 sats","100,000 sats","1 BTC"]},
+  {q:"Put these block rewards in order — earliest era first", items:["50 BTC per block","25 BTC per block","6.25 BTC per block","3.125 BTC per block"]}
+];
+var ffState = null, ffTimerId = null;
+function startFastestFinger(){
+  ac(); sfxIntro();
+  var src = FF_BANK[Math.floor(Math.random()*FF_BANK.length)];
+  var order = shuffle([0,1,2,3]); /* display order of item indices; correct tap order is item 0,1,2,3 */
+  ffState = {src:src, display:order, picks:[], startAt:Date.now(), done:false};
+  showScreen("screen-ff");
+  document.getElementById("ff-question").textContent = src.q;
+  document.getElementById("ff-status").innerHTML = "Tap the answers in order — earliest / smallest first.";
+  document.getElementById("btn-ff-main").disabled = true;
+  var box = document.getElementById("ff-options"); box.innerHTML="";
+  order.forEach(function(itemIdx){
+    var b=document.createElement("button");
+    b.className="ff-opt"; b.id="ff-opt-"+itemIdx;
+    b.innerHTML='<span class="seq">?</span><span>'+src.items[itemIdx]+'</span>';
+    b.addEventListener("click", function(){ ffPick(itemIdx); });
+    box.appendChild(b);
+  });
+  if(ffTimerId) clearInterval(ffTimerId);
+  ffTimerId = setInterval(function(){
+    if(!ffState || ffState.done) return;
+    document.getElementById("ff-time").textContent = ((Date.now()-ffState.startAt)/1000).toFixed(1)+"s";
+  },100);
+}
+function ffPick(itemIdx){
+  if(!ffState || ffState.done) return;
+  if(ffState.picks.indexOf(itemIdx)>-1) return;
+  sfxSelect();
+  ffState.picks.push(itemIdx);
+  var b=document.getElementById("ff-opt-"+itemIdx);
+  if(b){ b.classList.add("picked"); b.querySelector(".seq").textContent = ffState.picks.length; b.disabled=true; }
+  document.getElementById("ff-status").innerHTML = "Picked <strong>"+ffState.picks.length+" of 4</strong> — keep going.";
+  if(ffState.picks.length===4) ffReveal();
+}
+function ffReveal(){
+  ffState.done = true;
+  if(ffTimerId){ clearInterval(ffTimerId); ffTimerId=null; }
+  var secs = ((Date.now()-ffState.startAt)/1000).toFixed(1);
+  document.getElementById("ff-time").textContent = secs+"s";
+  var correct = ffState.picks.join(",")==="0,1,2,3";
+  ffState.picks.forEach(function(itemIdx,pos){
+    var b=document.getElementById("ff-opt-"+itemIdx);
+    if(b && itemIdx===pos) b.classList.add("revealed-correct");
+  });
+  var orderText = ffState.src.items.join(" → ");
+  if(correct){
+    sfxCorrect(true);
+    document.getElementById("ff-status").innerHTML = "⚡ <strong>CORRECT — in "+secs+" seconds!</strong> That's your player. Correct order: "+orderText+". Hit “Start the main game” when they're in the hot seat.";
+  } else {
+    sfxWrong();
+    document.getElementById("ff-status").innerHTML = "❌ <strong>Not quite.</strong> The correct order was: "+orderText+". Run it again, or start the main game anyway — host's call.";
+  }
+  document.getElementById("btn-ff-main").disabled = false;
+}
+
+/* ---------- Host soundboard (synthesised crowd & show cues) ---------- */
+function sfxApplause(){
+  if(!ac()) return;
+  for(var i=0;i<14;i++){ (function(at){ setTimeout(function(){ noiseHit(0,0.09,0.10); }, at); })(i*70+Math.random()*40); }
+  noiseHit(0,1.1,0.05); noiseHit(0.3,1.0,0.045);
+}
+function sfxDrumroll(){
+  if(!ac()) return;
+  var n=0; var iv=setInterval(function(){ noiseHit(0,0.05,0.09); tone(180+Math.random()*40,0,0.04,"square",0.02); n++; if(n>26){ clearInterval(iv); noiseHit(0,0.5,0.12); chord([261.6,392],0,0.5,"triangle",0.07); } },65);
+}
+function sfxGasp(){
+  var ctx=ac(); if(!ctx) return;
+  tone(880,0,0.35,"sine",0.06,1400); tone(660,0.08,0.3,"sine",0.05,1200); noiseHit(0.05,0.3,0.06);
+}
+function sfxCheer(){
+  if(!ac()) return;
+  chord([261.6,329.6,392,523.3],0,0.8,"triangle",0.09); noiseHit(0,0.9,0.07); noiseHit(0.2,0.8,0.06);
+  [523,659,784].forEach(function(f,i){ tone(f,0.15+i*0.1,0.4,"sine",0.06); });
+}
+function sfxAww(){
+  if(!ac()) return;
+  tone(392,0,0.5,"sine",0.08,330); tone(330,0.25,0.6,"sine",0.08,262); tone(262,0.55,0.8,"sine",0.07,196);
+}
+function sfxCoin(){
+  if(!ac()) return;
+  tone(988,0,0.12,"square",0.06); tone(1319,0.1,0.35,"square",0.06); tone(1568,0.28,0.4,"sine",0.05);
+}
+function playBoardSound(kind){
+  ac();
+  if(kind==="applause") sfxApplause();
+  else if(kind==="drumroll") sfxDrumroll();
+  else if(kind==="gasp") sfxGasp();
+  else if(kind==="cheer") sfxCheer();
+  else if(kind==="aww") sfxAww();
+  else if(kind==="coin") sfxCoin();
+  else if(kind==="sting") sfxQuestion();
+  else if(kind==="tension"){ stopBed(); startBed(14); setTimeout(function(){ if(!document.getElementById("screen-game").classList.contains("active") || state.finished) stopBed(); },4000); }
+}
+
+function launchConfetti(){
+  var box = document.getElementById("confetti"); box.innerHTML="";
+  var colors=["#f7931a","#ffd23f","#22c55e","#ffffff","#ffab3d"];
+  for(var i=0;i<70;i++){
+    var el=document.createElement("i");
+    el.style.left = Math.random()*100+"%";
+    el.style.background = colors[i%colors.length];
+    el.style.animationDuration = (1.6+Math.random()*1.8)+"s";
+    el.style.animationDelay = (Math.random()*0.7)+"s";
+    el.style.transform = "rotate("+(Math.random()*360)+"deg)";
+    box.appendChild(el);
+  }
+  setTimeout(function(){ box.innerHTML=""; }, 4500);
+}
+
+/* ---------- Quiz-show sound engine (synthesised, Millionaire-style) ----------
+   No audio files / no copyrighted recording: every cue is built live with
+   Web Audio — dramatic minor-key stings, a pulsing suspense bed that speeds
+   up as the ladder climbs, the lock-in swell, phone ring, audience swell,
+   and the big correct / wrong hits, in the style of the classic TV format. */
+var audioCtx=null, soundOn=true, bedTimer=null, bedStep=0;
+function ac(){
+  if(!soundOn) return null;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function tone(freq, at, dur, type, vol, glideTo){
+  var ctx=ac(); if(!ctx) return;
+  var t=ctx.currentTime+at;
+  var o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
+  if(glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t+dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol||0.12, t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function chord(freqs, at, dur, type, vol){
+  freqs.forEach(function(f){ tone(f, at, dur, type||"triangle", vol||0.07); tone(f/2, at, dur, "sine", (vol||0.07)*0.7); });
+}
+function noiseHit(at, dur, vol){
+  var ctx=ac(); if(!ctx) return;
+  var t=ctx.currentTime+at, len=Math.floor(ctx.sampleRate*dur);
+  var buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
+  for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ctx.createBufferSource(); src.buffer=buf;
+  var f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=900;
+  var g=ctx.createGain(); g.gain.setValueAtTime(vol||0.15,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t);
+}
+function sfxIntro(){ /* show open: rising dramatic hits */
+  chord([146.8,220,293.7],0,0.7,"triangle",0.09); noiseHit(0,0.35,0.10);
+  chord([146.8,220,293.7,440],0.45,0.9,"triangle",0.10); noiseHit(0.45,0.4,0.10);
+  chord([196,246.9,293.7,392],0.95,1.4,"triangle",0.10);
+}
+function sfxQuestion(){ /* question reveal sting */
+  tone(293.7,0,0.35,"triangle",0.10); tone(220,0.12,0.4,"triangle",0.10); tone(146.8,0.24,0.7,"sine",0.14);
+}
+function sfxSelect(){ tone(660,0,0.09,"square",0.045); tone(880,0.06,0.10,"square",0.04); }
+function sfxTick(){ tone(1050,0,0.06,"square",0.05); }
+function sfxLockIn(){ /* "final answer" tension swell under the reveal pause */
+  tone(73.4,0,1.7,"sine",0.16); tone(110,0,1.7,"triangle",0.08);
+  tone(146.8,0.3,1.4,"sine",0.10,220); noiseHit(1.45,0.3,0.06);
+  [0,0.22,0.44,0.66,0.88,1.10,1.32].forEach(function(at,i){ tone(880+i*60,at,0.08,"square",0.028); });
+}
+function sfxCorrect(big){
+  stopBed();
+  /* the classic bright major lift */
+  chord([261.6,329.6,392,523.3],0,0.55,"triangle",0.09); noiseHit(0,0.25,0.08);
+  chord([329.6,392,523.3,659.3],0.28,0.7,"triangle",0.09);
+  if(big){ chord([392,523.3,659.3,784],0.6,1.3,"triangle",0.11); noiseHit(0.6,0.5,0.10); [523,659,784,1047].forEach(function(f,i){ tone(f,0.85+i*0.11,0.5,"sine",0.07); }); }
+}
+function sfxWrong(){
+  stopBed();
+  chord([220,261.6,311.1],0,0.8,"sawtooth",0.05);
+  tone(220,0.1,1.1,"triangle",0.12,110); tone(110,0.1,1.2,"sine",0.15,55); noiseHit(0,0.5,0.13);
+}
+function sfxWin(){
+  stopBed();
+  [261.6,329.6,392,523.3,659.3,784,1046.5].forEach(function(f,i){ tone(f,i*0.13,0.7,"triangle",0.09); });
+  chord([261.6,329.6,392,523.3],0.95,1.8,"triangle",0.10); noiseHit(0.95,0.6,0.10);
+  chord([329.6,392,523.3,659.3],1.5,2.0,"triangle",0.09);
+}
+function sfxWalk(){ stopBed(); [392,329.6,261.6].forEach(function(f,i){ tone(f,i*0.14,0.4,"triangle",0.08); }); }
+function sfxLifeline(){ tone(523,0,0.15,"sine",0.08); tone(784,0.12,0.2,"sine",0.08); noiseHit(0,0.2,0.05); }
+function sfxPhone(){
+  for(var r=0;r<2;r++){ tone(440,r*0.9,0.18,"square",0.05); tone(480,r*0.9+0.22,0.18,"square",0.05); tone(440,r*0.9+0.44,0.18,"square",0.05); }
+  setTimeout(function(){ tone(660,0,0.2,"sine",0.07); },1900);
+}
+function sfxAudience(){ noiseHit(0,0.9,0.07); noiseHit(0.25,0.9,0.06); tone(392,0.1,0.5,"sine",0.04); tone(523,0.35,0.5,"sine",0.04); }
+function startBed(idx){
+  stopBed(); if(!soundOn) return;
+  /* Suspense bed: a low heartbeat pulse. Faster + higher as you climb,
+     exactly how the TV music tightens on the big-money questions. */
+  var tier = idx<5 ? 0 : idx<10 ? 1 : 2;
+  var interval = tier===0 ? 950 : tier===1 ? 720 : 520;
+  var base = tier===0 ? 73.4 : tier===1 ? 82.4 : 98; /* D2 / E2 / G2 */
+  bedStep=0;
+  function pulse(){
+    if(!soundOn) return;
+    tone(base,0,0.28,"sine",0.13); tone(base*2,0,0.18,"triangle",0.035);
+    if(bedStep%2===1) tone(base*1.5,0,0.14,"sine",0.05);
+    if(tier===2 && bedStep%4===3) tone(base*2.02,0,0.22,"triangle",0.03); /* creeping tension note */
+    bedStep++;
+  }
+  pulse(); bedTimer=setInterval(pulse, interval);
+}
+function stopBed(){ if(bedTimer){ clearInterval(bedTimer); bedTimer=null; } }
+function playTone(good){ if(good) sfxCorrect(false); else sfxWrong(); } /* legacy wrapper */
+
+// Lifelines
+document.getElementById("life-5050").addEventListener("click", function(){
+  if(!state.lifelines.fifty || state.locked || state.phase==="reading") return;
+  sfxLifeline();
+  state.lifelines.fifty=false; updateLifelines();
+  var q=state.questions[state.idx];
+  var wrong=[0,1,2,3].filter(function(n){ return n!==q.c; });
+  var toRemove=shuffle(wrong).slice(0,2);
+  state.removed=toRemove;
+  toRemove.forEach(function(n){ var el=document.getElementById("ans-"+n); if(el){ el.classList.add("hidden-answer"); el.disabled=true; } if(state.selected===n){ state.selected=null; document.getElementById("btn-lock").disabled=true; } });
+  document.getElementById("status").innerHTML="50:50 used — <strong>two wrong answers gone.</strong> Two remain.";
+});
+document.getElementById("life-audience").addEventListener("click", function(){
+  if(!state.lifelines.audience || state.locked || state.phase==="reading") return;
+  sfxAudience();
+  state.lifelines.audience=false; updateLifelines();
+  var q=state.questions[state.idx];
+  var available=[0,1,2,3].filter(function(n){ return state.removed.indexOf(n)===-1; });
+  var correctShare = q.tier==="easy" ? 68+Math.floor(Math.random()*18) : q.tier==="medium" ? 52+Math.floor(Math.random()*20) : 38+Math.floor(Math.random()*22);
+  var rest=100-correctShare;
+  var pct={}; pct[q.c]=correctShare;
+  var others=available.filter(function(n){ return n!==q.c; });
+  others.forEach(function(n,idx){
+    if(idx===others.length-1){ pct[n]=rest; }
+    else { var v=Math.floor(rest*Math.random()*0.6); pct[n]=v; rest-=v; }
+  });
+  [0,1,2,3].forEach(function(n){ if(pct[n]===undefined) pct[n]=0; });
+  var rows="";
+  ["A","B","C","D"].forEach(function(L,i){
+    rows+='<div class="poll-row"><span>'+L+'</span><div class="poll-bar"><div class="poll-fill" data-w="'+pct[i]+'" style="width:0%"></div></div><span>'+pct[i]+'%</span></div>';
+  });
+  document.getElementById("poll-rows").innerHTML=rows;
+  var panel=document.getElementById("audience-panel"); panel.classList.add("show");
+  setTimeout(function(){ panel.querySelectorAll(".poll-fill").forEach(function(f){ f.style.width=f.getAttribute("data-w")+"%"; }); },50);
+});
+document.getElementById("life-phone").addEventListener("click", function(){
+  if(!state.lifelines.phone || state.locked || state.phase==="reading") return;
+  sfxPhone();
+  state.lifelines.phone=false; updateLifelines();
+  var q=state.questions[state.idx];
+  var available=[0,1,2,3].filter(function(n){ return state.removed.indexOf(n)===-1; });
+  var confidence = q.tier==="easy" ? 88+Math.floor(Math.random()*10) : q.tier==="medium" ? 68+Math.floor(Math.random()*18) : 48+Math.floor(Math.random()*22);
+  var correct = Math.random()*100 < confidence+18; // satoshi leans correct, more so when confident
+  var pick = correct ? q.c : available[Math.floor(Math.random()*available.length)];
+  if(!correct && pick===q.c) pick = available.filter(function(n){return n!==q.c;})[0] || q.c;
+  var lines=[
+    "“I've been watching this chain since block zero. I'm about "+confidence+"% sure it's "+["A","B","C","D"][pick]+" — "+q.a[pick]+". Don't spend it all in one place.”",
+    "“Good question. My gut — and the whitepaper — says "+["A","B","C","D"][pick]+": "+q.a[pick]+". I'd go with that, maybe "+confidence+"% confidence.”",
+    "“You called the right ghost. I reckon it's "+["A","B","C","D"][pick]+" ("+q.a[pick]+") — call it "+confidence+"% sure. The rest is on you.”"
+  ];
+  document.getElementById("phone-text").textContent = lines[Math.floor(Math.random()*lines.length)];
+  document.getElementById("phone-panel").classList.add("show");
+});
+
+// Walk away
+document.getElementById("btn-walk").addEventListener("click", function(){
+  if(state.locked || state.phase==="reading") return;
+  document.getElementById("walk-amount").textContent = fmtSats(stackedFor(state.idx)) + (state.idx===0 ? " (nothing yet — you'd leave empty-handed)" : "");
+  document.getElementById("walk-panel").classList.toggle("show");
+});
+document.getElementById("btn-walk-cancel").addEventListener("click", function(){ document.getElementById("walk-panel").classList.remove("show"); });
+document.getElementById("btn-walk-confirm").addEventListener("click", function(){ endGame(false,"walk"); });
+
+document.getElementById("btn-lock").addEventListener("click", lockIn);
+document.getElementById("btn-start").addEventListener("click", startGame);
+document.getElementById("btn-again").addEventListener("click", startGame);
+document.getElementById("btn-toggle-ladder").addEventListener("click", function(){
+  var sb=document.getElementById("sidebar"); sb.classList.toggle("open");
+  this.textContent = sb.classList.contains("open") ? "💰 Hide prize ladder" : "💰 Show prize ladder";
+});
+
+document.getElementById("btn-sound").addEventListener("click", function(){
+  soundOn = !soundOn;
+  this.textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off";
+  if(!soundOn){ stopBed(); if(audioCtx) audioCtx.suspend(); }
+  else { ac(); if(document.getElementById("screen-game").classList.contains("active") && !state.locked && !state.finished) startBed(state.idx||0); }
+});
+
+/* ---------- New host features: wiring ---------- */
+document.querySelectorAll("[data-sound]").forEach(function(b){
+  b.addEventListener("click", function(){ playBoardSound(b.getAttribute("data-sound")); });
+});
+document.getElementById("btn-start-ff").addEventListener("click", startFastestFinger);
+document.getElementById("btn-ff-another").addEventListener("click", startFastestFinger);
+document.getElementById("btn-ff-back").addEventListener("click", function(){ if(ffTimerId){clearInterval(ffTimerId); ffTimerId=null;} showScreen("screen-start"); });
+document.getElementById("btn-ff-main").addEventListener("click", startGame);
+document.getElementById("btn-bonus-play").addEventListener("click", startBonus);
+document.getElementById("btn-bonus-take").addEventListener("click", takeTheHundred);
+document.getElementById("btn-home").addEventListener("click", function(){
+  document.getElementById("btn-again").style.display="";
+  document.getElementById("bonus-offer").classList.remove("show");
+  renderLeaderboard();
+  showScreen("screen-start");
+});
+document.getElementById("btn-clear-board").addEventListener("click", function(){
+  saveBoard([]); renderLeaderboard();
+  this.textContent="Board cleared ✓"; var btn=this;
+  setTimeout(function(){ btn.textContent="Clear winners board"; },1600);
+});
+/* Host mode toggle */
+var hostModeOn=false;
+try{ hostModeOn = localStorage.getItem("satter-host-mode")==="1"; }catch(e){}
+function applyHostMode(){
+  document.body.classList.toggle("host-mode", hostModeOn);
+  document.getElementById("btn-host-mode").textContent = hostModeOn ? "📺 Host mode: ON — tap for standard" : "📺 Host mode: off";
+  try{ localStorage.setItem("satter-host-mode", hostModeOn?"1":"0"); }catch(e){}
+}
+document.getElementById("btn-host-mode").addEventListener("click", function(){ hostModeOn=!hostModeOn; applyHostMode(); });
+applyHostMode();
+/* Custom branding */
+var SHOWNAME_KEY="satter-show-name";
+function applyShowName(v){
+  var name=(v||"").trim();
+  var line=document.getElementById("brand-custom-line");
+  var disp=document.getElementById("custom-brand-display");
+  if(name){
+    line.textContent="🎙️ "+name; line.classList.add("show");
+    disp.textContent="🎙️ "+name+" — presents"; disp.classList.add("show");
+  } else {
+    line.textContent=""; line.classList.remove("show");
+    disp.textContent=""; disp.classList.remove("show");
+  }
+  try{ if(name) localStorage.setItem(SHOWNAME_KEY,name); else localStorage.removeItem(SHOWNAME_KEY); }catch(e){}
+}
+var showInput=document.getElementById("input-showname");
+showInput.addEventListener("input", function(){ applyShowName(showInput.value); });
+try{ var savedShow=localStorage.getItem(SHOWNAME_KEY); if(savedShow){ showInput.value=savedShow; applyShowName(savedShow); } }catch(e){}
+
+/* Category picker wiring */
+document.querySelectorAll(".cat-btn").forEach(function(b){
+  b.addEventListener("click", function(){ applyCategory(b.getAttribute("data-cat")); });
+});
+applyCategory(selectedCategory, true);
+/* Show the true size of the merged question bank on the start screen. */
+(function(){
+  var el=document.getElementById("bank-count"); if(!el) return;
+  var total=0;
+  Object.keys(CATEGORY_BANKS).forEach(function(k){
+    var b=CATEGORY_BANKS[k];
+    total += (b.easy||[]).length + (b.medium||[]).length + (b.hard||[]).length;
+  });
+  el.textContent = total;
+})();
+
+/* ---------- Contestant drawing wheel ---------- */
+var WHEEL_KEY = "satter-wheel-names-v1";
+var WHEEL_COLORS = [
+  ["#f7931a","#171000"],["#182155","#f2f4ff"],["#ffd23f","#221a00"],["#0f3d24","#d9ffe6"],
+  ["#2a3570","#f2f4ff"],["#b45309","#fff7e8"],["#3b4a9e","#eef1ff"],["#7c2d12","#ffe9d6"]
+];
+var wheelNames = [], wheelAngle = -Math.PI/2, wheelSpinning = false, wheelWinnerIdx = -1;
+
+function parseWheelNames(raw){
+  var out = [], seen = {};
+  String(raw||"").split(/\r?\n/).forEach(function(line){
+    var name = line.trim();
+    if(!name) return;
+    var key = name.toLowerCase();
+    if(seen[key]) return;
+    seen[key] = true;
+    out.push(name);
+  });
+  return out;
+}
+function drawWheel(){
+  var cv = document.getElementById("wheel-canvas"); if(!cv) return;
+  var ctx = cv.getContext("2d");
+  var S = cv.width, cx = S/2, cy = S/2, R = S/2 - 16;
+  ctx.clearRect(0,0,S,S);
+  ctx.beginPath(); ctx.arc(cx,cy,R+12,0,Math.PI*2); ctx.fillStyle = "#0a0f2a"; ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = "#ffd23f"; ctx.stroke();
+  var n = wheelNames.length;
+  if(n===0){
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fillStyle = "#121a42"; ctx.fill();
+    ctx.fillStyle = "#a7b0d6"; ctx.font = "700 36px Archivo, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("Add member names", cx, cy-24);
+    ctx.fillText("to build the wheel", cx, cy+24);
+  } else {
+    var seg = Math.PI*2/n;
+    for(var i=0;i<n;i++){
+      var a0 = wheelAngle + i*seg, a1 = a0 + seg;
+      var col = WHEEL_COLORS[i % WHEEL_COLORS.length];
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,R,a0,a1); ctx.closePath();
+      ctx.fillStyle = col[0]; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = "rgba(7,11,34,.65)"; ctx.stroke();
+      ctx.save();
+      ctx.translate(cx,cy); ctx.rotate(a0 + seg/2);
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillStyle = col[1];
+      var fs = n<=8 ? 42 : n<=14 ? 35 : n<=22 ? 29 : 24;
+      ctx.font = "800 " + fs + "px Archivo, sans-serif";
+      var label = wheelNames[i];
+      if(label.length > 20) label = label.slice(0,19) + "…";
+      ctx.fillText(label, R-28, 0, R*0.62);
+      ctx.restore();
+    }
+  }
+  ctx.beginPath(); ctx.arc(cx,cy,56,0,Math.PI*2); ctx.fillStyle = "#f7931a"; ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = "#ffd23f"; ctx.stroke();
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 58px Archivo, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("₿", cx, cy+4);
+}
+function wheelPointerIdx(){
+  var n = wheelNames.length; if(!n) return -1;
+  var seg = Math.PI*2/n, P = -Math.PI/2;
+  var rel = ((P - wheelAngle) % (Math.PI*2) + Math.PI*2) % (Math.PI*2);
+  return Math.floor(rel/seg) % n;
+}
+function refreshWheel(fromSpin){
+  var count = document.getElementById("wheel-count");
+  if(count) count.textContent = wheelNames.length;
+  drawWheel();
+  if(!fromSpin){
+    var spin = document.getElementById("btn-wheel-spin");
+    if(spin && !wheelSpinning) spin.disabled = wheelNames.length < 2;
+    var status = document.getElementById("wheel-status");
+    if(status && !wheelSpinning && wheelWinnerIdx < 0){
+      status.innerHTML = wheelNames.length < 2
+        ? "Add at least 2 member names to spin."
+        : "<strong>" + wheelNames.length + " members</strong> on the wheel — spin it live when you're ready.";
+    }
+  }
+}
+function syncWheelFromTextarea(){
+  var ta = document.getElementById("wheel-names");
+  wheelNames = parseWheelNames(ta.value);
+  try{ localStorage.setItem(WHEEL_KEY, ta.value); }catch(e){}
+  wheelWinnerIdx = -1;
+  document.getElementById("wheel-winner").classList.remove("show");
+  document.getElementById("btn-wheel-hotseat").disabled = true;
+  document.getElementById("btn-wheel-remove").disabled = true;
+  refreshWheel(false);
+}
+function spinWheel(){
+  if(wheelSpinning) return;
+  if(wheelNames.length < 2){
+    document.getElementById("wheel-status").innerHTML = "⚠️ Add at least <strong>2 member names</strong> first — paste your Discord member list on the left.";
+    return;
+  }
+  ac(); sfxDrumroll();
+  wheelSpinning = true; wheelWinnerIdx = -1;
+  document.getElementById("wheel-winner").classList.remove("show");
+  document.getElementById("btn-wheel-hotseat").disabled = true;
+  document.getElementById("btn-wheel-remove").disabled = true;
+  document.getElementById("btn-wheel-spin").disabled = true;
+  document.getElementById("wheel-names").disabled = true;
+  document.getElementById("wheel-status").innerHTML = "🎡 <strong>Spinning…</strong> who's it gonna be?";
+  var n = wheelNames.length, seg = Math.PI*2/n, P = -Math.PI/2;
+  var winner = Math.floor(Math.random()*n);
+  var targetMod = ((P - winner*seg - seg/2) % (Math.PI*2) + Math.PI*2) % (Math.PI*2);
+  var currentMod = ((wheelAngle % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+  var delta = ((targetMod - currentMod) % (Math.PI*2) + Math.PI*2) % (Math.PI*2);
+  var reduced = false;
+  try{ reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  var totalDelta = delta + (reduced ? Math.PI*2 : (5 + Math.floor(Math.random()*3)) * Math.PI*2);
+  var startAngle = wheelAngle, duration = reduced ? 700 : 5400, startAt = null, lastIdx = wheelPointerIdx();
+  function frame(ts){
+    if(!startAt) startAt = ts;
+    var t = Math.min(1, (ts - startAt)/duration);
+    var ease = 1 - Math.pow(1-t, 5);
+    wheelAngle = startAngle + totalDelta * ease;
+    drawWheel();
+    var idx = wheelPointerIdx();
+    if(idx !== lastIdx){ lastIdx = idx; if(t < 0.97) sfxTick(); }
+    if(t < 1){ requestAnimationFrame(frame); return; }
+    wheelAngle = wheelAngle % (Math.PI*2);
+    drawWheel();
+    wheelSpinning = false;
+    wheelWinnerIdx = wheelPointerIdx();
+    var name = wheelNames[wheelWinnerIdx];
+    document.getElementById("btn-wheel-spin").disabled = false;
+    document.getElementById("wheel-names").disabled = false;
+    document.getElementById("wheel-winner-name").textContent = name.charAt(0)==="@" ? name : "@" + name.replace(/\s+/g,"_");
+    document.getElementById("wheel-winner").classList.add("show");
+    document.getElementById("wheel-status").innerHTML = "🎉 The wheel has spoken: <strong>" + escapeHtml(name) + "</strong> — call them up! No answer in ~2 minutes? Remove &amp; respin.";
+    document.getElementById("btn-wheel-hotseat").disabled = false;
+    document.getElementById("btn-wheel-remove").disabled = false;
+    sfxApplause(); sfxCheer();
+  }
+  requestAnimationFrame(frame);
+}
+function openWheel(){
+  showScreen("screen-wheel");
+  refreshWheel(false);
+}
+document.getElementById("btn-start-wheel").addEventListener("click", openWheel);
+document.getElementById("btn-wheel-spin").addEventListener("click", spinWheel);
+document.getElementById("btn-wheel-back").addEventListener("click", function(){ showScreen("screen-start"); });
+document.getElementById("wheel-names").addEventListener("input", syncWheelFromTextarea);
+document.getElementById("btn-wheel-shuffle").addEventListener("click", function(){
+  if(wheelSpinning) return;
+  wheelNames = shuffle(wheelNames);
+  var ta = document.getElementById("wheel-names");
+  ta.value = wheelNames.join("\n");
+  try{ localStorage.setItem(WHEEL_KEY, ta.value); }catch(e){}
+  wheelWinnerIdx = -1;
+  document.getElementById("wheel-winner").classList.remove("show");
+  document.getElementById("btn-wheel-hotseat").disabled = true;
+  document.getElementById("btn-wheel-remove").disabled = true;
+  sfxSelect();
+  refreshWheel(false);
+});
+document.getElementById("btn-wheel-clear").addEventListener("click", function(){
+  if(wheelSpinning) return;
+  var ta = document.getElementById("wheel-names");
+  ta.value = "";
+  syncWheelFromTextarea();
+});
+document.getElementById("btn-wheel-remove").addEventListener("click", function(){
+  if(wheelSpinning || wheelWinnerIdx < 0) return;
+  var removed = wheelNames[wheelWinnerIdx];
+  wheelNames.splice(wheelWinnerIdx, 1);
+  var ta = document.getElementById("wheel-names");
+  ta.value = wheelNames.join("\n");
+  try{ localStorage.setItem(WHEEL_KEY, ta.value); }catch(e){}
+  wheelWinnerIdx = -1;
+  document.getElementById("wheel-winner").classList.remove("show");
+  document.getElementById("btn-wheel-hotseat").disabled = true;
+  document.getElementById("btn-wheel-remove").disabled = true;
+  document.getElementById("wheel-status").innerHTML = "✕ <strong>" + escapeHtml(removed) + "</strong> is out of this drawing. " + (wheelNames.length >= 2 ? "Spinning again…" : "Not enough names left to respin.");
+  refreshWheel(false);
+  if(wheelNames.length >= 2) setTimeout(spinWheel, 650);
+});
+document.getElementById("btn-wheel-hotseat").addEventListener("click", function(){
+  if(wheelWinnerIdx < 0) return;
+  var name = wheelNames[wheelWinnerIdx];
+  var input = document.getElementById("input-contestant");
+  if(input) input.value = name;
+  startGame();
+});
+try{
+  var savedWheel = localStorage.getItem(WHEEL_KEY);
+  if(savedWheel){ document.getElementById("wheel-names").value = savedWheel; wheelNames = parseWheelNames(savedWheel); }
+}catch(e){}
+refreshWheel(false);
+
+renderLeaderboard();
+renderLadder("start-ladder", null);
+</script>
+
+<footer id="donate-footer" style="max-width:900px;margin:32px auto;padding:18px;text-align:center;color:#ccc;font-family:inherit">
+  <div style="font-weight:800;color:#f7931a">⚡ Enjoying The Satoshi Standoff?</div>
+  <p style="margin:8px 0">If you feel good about it, send some sats. Donations keep the show running.</p>
+  <p style="margin:6px 0;word-break:break-all">On-chain: <strong style="color:#fff">bc1qy2fw9yxnr3sva6lcvtssh9nhkqnq6m2h3c54kc</strong></p>
+  <p id="donate-lightning" style="margin:6px 0;word-break:break-all">Lightning: <strong style="color:#fff">__DONATION_LIGHTNING__</strong></p>
+  <script>if(!"__DONATION_LIGHTNING__")document.getElementById('donate-lightning').style.display='none';</script>
+</footer>
+</body>
+</html>

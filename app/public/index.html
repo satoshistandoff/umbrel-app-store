@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTXO Set Viewer</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#f7931a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+header{padding:20px 16px 8px}h1{margin:0;font-size:26px}h1 span{color:var(--accent)}
+.sub{color:var(--muted);font-size:14px;margin-top:4px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;position:sticky;top:0;background:var(--bg)}
+nav button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700}
+main{padding:4px 16px 24px;max-width:900px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
+.big{font-size:34px;font-weight:800}.muted{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.btn{background:var(--accent);border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:24px 16px 40px;text-align:center}
+.donate{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.donate .card{width:260px;margin:0}.donate img{background:#fff;padding:8px;border-radius:10px;width:180px;height:180px}
+.addr{word-break:break-all;font-size:12px;color:var(--muted);margin:10px 0}
+.copy{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+</style></head><body>
+<header><h1>UTXO <span>Set Viewer</span></h1>
+<div class="sub" id="status">Loading…</div></header>
+<nav id="tabs"></nav>
+<main id="view"></main>
+<footer>
+  <div style="font-size:20px;font-weight:800">⚡ Support this app</div>
+  <div class="muted">Free and open source. If it taught you something, zap some sats.</div>
+  <div class="donate" id="donate"></div>
+</footer>
+<script>
+const TABS=["Live","Satoshi","Locks","Quantum","Lost","Biggest","Dust","Search","History"];
+let S=null,tab="Live";
+const fmt=n=>n==null?"—":Number(n).toLocaleString("en-US");
+const usd=n=>n==null?"":" · $"+fmt(Math.round(n));
+const nav=document.getElementById("tabs"),view=document.getElementById("view");
+TABS.forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{tab=t;render()};nav.appendChild(b)});
+function card(title,big,note){return `<div class="card"><div class="muted">${title}</div><div class="big">${big}</div><div class="muted">${note||""}</div></div>`}
+function render(){
+  [...nav.children].forEach(b=>b.classList.toggle("on",b.textContent===tab));
+  if(!S){view.innerHTML=card("Loading","…","");return}
+  const s=S.snapshot,p=S.priceUsd;
+  const snap=`Snapshot ${s.asOf} (block ${fmt(s.block)}) — whole-set scans are heavy, so aggregates refresh periodically.`;
+  if(tab==="Live")view.innerHTML=
+    card("Total UTXOs (unspent coins)",fmt(s.totalUtxos),snap)+
+    card("Bitcoin in the UTXO set",fmt(s.totalBtc)+" BTC",p?"Worth"+usd(s.totalBtc*p):"")+
+    card("Chain tip",fmt(S.tip),S.latestBlock?`Latest block: ${fmt(S.latestBlock.txCount)} transactions`:"")+
+    card("BTC price",p?"$"+fmt(p):"—","Source: "+S.source);
+  if(tab==="Satoshi")view.innerHTML=
+    card("Satoshi-era coins untouched",fmt(s.satoshi.btc)+" BTC",p?"Worth"+usd(s.satoshi.btc*p):"")+
+    card("Early block rewards untouched",`${fmt(s.satoshi.rewardsUntouched)} of ${fmt(s.satoshi.rewardsTotal)}`,"Patoshi-pattern rewards, 2009–2010. Still sitting there.");
+  if(tab==="Locks")view.innerHTML=`<div class="card"><div class="muted">Coins by lock (address/signature) type</div>
+    <table><tr><th>Type</th><th>UTXOs</th><th>BTC</th></tr>
+    ${s.scriptTypes.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td></tr>`).join("")}</table>
+    <div class="muted">${snap}</div></div>`;
+  if(tab==="Quantum")view.innerHTML=
+    card("Coins with exposed public keys",fmt(s.quantumExposedBtc)+" BTC","P2PK + reused addresses (strict count). These are the coins a future quantum computer could target first.")+
+    card("Why it matters","Hash hides the key","Fresh SegWit/Taproot addresses hide your public key until you spend. Old P2PK coins never had that protection.");
+  if(tab==="Lost")view.innerHTML=
+    card("Early coins likely lost","~1.7M BTC in P2PK","Most 2009–2010 coins have never moved. Lost keys or diamond hands — nobody knows.")+
+    card("Provably lost","227 BTC","Genesis block + known burn/duplicate outputs. The rest is estimate.");
+  if(tab==="Biggest")view.innerHTML=
+    card("Largest single UTXO",fmt(s.biggestUtxoBtc)+" BTC",p?"One coin chunk worth"+usd(s.biggestUtxoBtc*p)+". Likely an exchange cold wallet.":"");
+  if(tab==="Dust")view.innerHTML=
+    card("Dust outputs",fmt(s.dust.outputs),`Together just ${s.dust.btc} BTC — worth less than the fee to spend them. ${snap}`)+
+    card("Share of all UTXOs",(100*s.dust.outputs/s.totalUtxos).toFixed(1)+"%","Millions of tiny chunks nobody can economically move.");
+  if(tab==="Search")view.innerHTML=`<div class="card"><div class="muted">Break any address into its coin chunks</div>
+    <input id="addr" placeholder="bc1q… / 1… / 3…" style="margin-top:10px">
+    <button class="btn" onclick="search()">Search</button><div id="out" style="margin-top:14px"></div></div>`;
+  if(tab==="History")view.innerHTML=
+    card("2009","P2PK","Coins paid straight to a public key. Satoshi's era.")+
+    card("2010s","P2PKH → P2SH","Hashed addresses, then script-hash (multisig, nested SegWit).")+
+    card("2017","SegWit","Witness discount, cheaper spends, key hidden until spend.")+
+    card("2021","Taproot","Schnorr signatures, better privacy, complex spends look simple.")+
+    card("Next","Post-quantum?","SHRINCS-style hash signatures are being designed — big signatures, quantum-proof backup lock.");
+}
+async function search(){
+  const a=document.getElementById("addr").value.trim(),out=document.getElementById("out");
+  out.textContent="Looking up…";
+  try{const r=await(await fetch("/api/address?a="+encodeURIComponent(a))).json();
+    if(r.error)throw new Error(r.error);
+    out.innerHTML=`<div class="big">${r.totalBtc.toFixed(8)} BTC</div><div class="muted">${r.count} coin chunk(s)</div>
+    <table><tr><th>Chunk (BTC)</th><th>Block</th></tr>
+    ${r.chunks.map(c=>`<tr><td>${c.btc.toFixed(8)}</td><td>${c.height?fmt(c.height):"unconfirmed"}</td></tr>`).join("")}</table>`;
+  }catch(e){out.textContent="Error: "+e.message}
+}
+function donateCard(title,value,link){
+  const qr="https://api.qrserver.com/v1/create-qr-code/?size=360x360&data="+encodeURIComponent(link);
+  return `<div class="card"><b>${title}</b><div style="margin-top:10px"><img alt="${title} QR code" src="${qr}"></div>
+  <div class="addr">${value}</div>
+  <button class="copy" onclick="navigator.clipboard.writeText('${value}');this.textContent='Copied!'">Copy address</button></div>`;
+}
+fetch("/api/state").then(r=>r.json()).then(d=>{S=d;
+  document.getElementById("status").textContent=
+    `Block ${fmt(d.tip)} · data from ${d.source} · aggregates snapshot ${d.snapshot.asOf}`;
+  const cards=[];
+  if(d.donations.lightning && !d.donations.lightning.startsWith("REPLACE"))
+    cards.push(donateCard("⚡ Lightning",d.donations.lightning,"lightning:"+d.donations.lightning));
+  if(d.donations.btc && !d.donations.btc.startsWith("REPLACE"))
+    cards.push(donateCard("₿ On-chain Bitcoin",d.donations.btc,"bitcoin:"+d.donations.btc));
+  document.getElementById("donate").innerHTML=cards.join("");
+  render();
+}).catch(e=>{document.getElementById("status").textContent="Failed to load: "+e.message});
+render();
+</script></body></html>

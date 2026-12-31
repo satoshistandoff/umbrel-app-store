@@ -1,0 +1,1 @@
+{"description":"Explore Bitcoin's UTXO set: Satoshi's coins, lock types, quantum exposure, dust, biggest coins, address search.","engines":{"node":">=18"},"name":"utxo-set-viewer","private":true,"scripts":{"start":"node server.js"},"type":"module","version":"0.1.0"}
